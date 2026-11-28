@@ -285,6 +285,24 @@ footer .legal a{color:inherit;text-decoration:underline}
 
 .hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:6px}
 .hero-top .hero-client{margin-top:0}
+
+/* clients showcase */
+.clients{padding:48px 0 24px}
+.cl-head{text-align:center;max-width:640px;margin:0 auto 28px}
+.cl-head h2{margin:10px 0 8px}
+.cl-head p{color:var(--muted);font-size:17px}
+.cl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:18px;justify-content:center}
+.cl-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:24px;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+a.cl-card:hover{transform:translateY(-4px)}
+.cl-ico{width:46px;height:46px;border-radius:14px;background:var(--em-soft);color:var(--em);display:grid;place-items:center;margin-bottom:8px}
+.cl-ico svg{width:24px;height:24px}
+.cl-card b{font-size:21px;letter-spacing:-.01em;color:var(--em-ink)}
+.cl-d{color:var(--muted);font-size:15px;line-height:1.5}
+.cl-link{margin-top:auto;padding-top:10px;font-weight:700;color:var(--em);font-size:15px}
+.cl-next{background:linear-gradient(135deg,#075a3d,#0b7a53 60%,#10a06c);color:#fff}
+.cl-next b{color:#fff}.cl-next .cl-d{color:#d3f3e4}.cl-next .cl-ico{background:rgba(255,255,255,.18);color:#fff}
+.cl-next .btn{margin-top:auto;background:#fff;color:var(--em-ink);justify-content:center}
+@media(max-width:700px){.cl-grid{grid-template-columns:1fr}}
 /* ===== design pass: nav that never wraps, section highlight, motion, FAQ ===== */
 .logo span,nav.links a,.nav .btn,.lang button{white-space:nowrap}
 nav.links{gap:clamp(14px,1.9vw,28px)}
@@ -449,6 +467,30 @@ details p{padding:0 24px 22px;line-height:1.7}
         </div>
       </div>
       <div class="cap" data-i18n="hc_cap">Пример диалога · вечером, вне рабочего времени</div>
+    </div>
+  </div>
+</section>
+
+<section class="clients" id="clients">
+  <div class="wrap">
+    <div class="cl-head rv">
+      <span class="eyebrow" data-i18n="cl2_eye">Клиенты</span>
+      <h2 data-i18n="cl2_h">Наши клиенты</h2>
+      <p data-i18n="cl2_p">Бизнесы, которые выбрали Satuu AI для общения с клиентами в WhatsApp.</p>
+    </div>
+    <div class="cl-grid">
+      <a class="cl-card rv" href="https://www.jannat.kg/" target="_blank" rel="noopener">
+        <span class="cl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
+        <b>Jannat Hotels</b>
+        <span class="cl-d" data-i18n="cl2_d">Сеть отелей · Бишкек</span>
+        <span class="cl-link">jannat.kg →</span>
+      </a>
+      <div class="cl-card cl-next rv">
+        <span class="cl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <b data-i18n="cl2_n">Ваш бизнес — следующий</b>
+        <span class="cl-d" data-i18n="cl2_nd">Покажем, как ассистент ответит вашим клиентам.</span>
+        <a class="btn btn-p" data-wa href="https://wa.me/996771002840" target="_blank" rel="noopener"><span data-i18n="cl2_cta">Обсудить в WhatsApp</span></a>
+      </div>
     </div>
   </div>
 </section>
@@ -785,7 +827,7 @@ details p{padding:0 24px 22px;line-height:1.7}
     a2_t:'Туризм', a2_d:'Туристтик агенттиктер, турлар, трансферлер, конок үйлөр',
     a3_t:'Чекене соода', a3_d:'Дүкөндөр, шоурумдар, онлайн витриналар',
     a4_t:'Кызмат көрсөтүү', a4_d:'Салондор, клиникалар, студиялар, сервистик компаниялар',
-    pl_eye:'Тарифтер', prc_title:'Канча турат жана кантип төлөйсүз', prc_lead:'Төлөм эки бөлүктөн турат: башында бир жолку орнотуу жана жардамчынын иши үчүн ай сайынкы акы. Төмөндө — ар биринде эмне камтылары жана биринчи айда канча төлөйсүз.', prc_s1_k:'Бир жолу төлөйсүз', prc_s1_t:'Бир жолку орнотуу', prc_s1_d:'Эң башында: бизнесиңиз тууралуу маалыматты жүктөйбүз, WhatsApp номерин туташтырабыз, сынайбыз жана командаңызды үйрөтөбүз.', prc_s2_k:'Ар айда төлөйсүз', prc_s2_t:'Ай сайынкы акы', prc_s2_a:'$300 же $500', prc_s2_d:'Жардамчыны колдонгон убакытта: жоопторду жөндөйбүз, өзгөртүүлөрдү киргизебиз жана отчёт жөнөтөбүз. Сумма тарифке жараша.', prc_s3_k:'Биринчи ай', prc_s3_t:'Орнотуу + биринчи ай сайынкы акы', prc_s3_a:'$800 же $1,000', prc_s3_d:'Экинчи айдан баштап ай сайынкы акыны гана төлөйсүз. Орнотуу кайталанбайт.', prc_rec:'Сунуштайбыз', prc_mo:'айына', prc_cta:'WhatsApp’та талкуулоо', prc_p1_n:'Стандарт', prc_p1_f:'Биринчи ай: $500 орнотуу + $300 = <b>$800</b>. Андан ары — айына $300.', prc_p1_1:'Бизнесиңизге жеке ыңгайлаштыруу', prc_p1_2:'Бир WhatsApp номери', prc_p1_3:'Жоопторду ай сайын тактоо', prc_p1_4:'Айына бир өзгөртүү', prc_p1_5:'Айына бир жолу кыска отчёт', prc_p2_n:'Премиум', prc_p2_f:'Биринчи ай: $500 орнотуу + $500 = <b>$1,000</b>. Андан ары — айына $500.', prc_p2_1:'«Стандарттагы» баары', prc_p2_2:'Айына көбүрөөк өзгөртүү', prc_p2_3:'Шашылыш колдоо', prc_p2_4:'Кошумча WhatsApp номерлери', prc_roi_t:'Бул сиз үчүн актайбы?', prc_roi_d:'Бир сатуудан канча киреше аларыңызды жазыңыз — тариф актануусу үчүн айына канча кошумча сатуу керек экенин көрөсүз.', prc_roi_l:'Бир сатуудан киреше, $', prc_roi_std:'Стандарт, айына $300', prc_roi_prem:'Премиум, айына $500', prc_roi_u:'кошумча сатуу айына', prc_roi_u2:'кошумча сатуу айына', prc_roi_n:'Бул арифметика, натыйжага убада эмес: жардамчы тезирээк жооп берип, кардарларды жоготпоого жардам берет, бирок сатуулардын саны бизнесиңизден көз каранды. Бир жолку орнотуусуз.',  cl_label:'Биздин кардар', cl_desc:'мейманканалар тармагы, Бишкек', pl_title:'Бизнесиңизге AI жардамчыны туташтырыңыз',
+    pl_eye:'Тарифтер', cl2_eye:'Кардарлар', cl2_h:'Биздин кардарлар', cl2_p:'WhatsApp’та кардарлар менен баарлашуу үчүн Satuu AI’ди тандаган бизнестер.', cl2_d:'Мейманканалар тармагы · Бишкек', cl2_n:'Кийинки кардар — сиздин бизнес', cl2_nd:'Жардамчы кардарларыңызга кантип жооп берерин көрсөтөбүз.', cl2_cta:'WhatsApp’та талкуулоо', prc_title:'Канча турат жана кантип төлөйсүз', prc_lead:'Төлөм эки бөлүктөн турат: башында бир жолку орнотуу жана жардамчынын иши үчүн ай сайынкы акы. Төмөндө — ар биринде эмне камтылары жана биринчи айда канча төлөйсүз.', prc_s1_k:'Бир жолу төлөйсүз', prc_s1_t:'Бир жолку орнотуу', prc_s1_d:'Эң башында: бизнесиңиз тууралуу маалыматты жүктөйбүз, WhatsApp номерин туташтырабыз, сынайбыз жана командаңызды үйрөтөбүз.', prc_s2_k:'Ар айда төлөйсүз', prc_s2_t:'Ай сайынкы акы', prc_s2_a:'$300 же $500', prc_s2_d:'Жардамчыны колдонгон убакытта: жоопторду жөндөйбүз, өзгөртүүлөрдү киргизебиз жана отчёт жөнөтөбүз. Сумма тарифке жараша.', prc_s3_k:'Биринчи ай', prc_s3_t:'Орнотуу + биринчи ай сайынкы акы', prc_s3_a:'$800 же $1,000', prc_s3_d:'Экинчи айдан баштап ай сайынкы акыны гана төлөйсүз. Орнотуу кайталанбайт.', prc_rec:'Сунуштайбыз', prc_mo:'айына', prc_cta:'WhatsApp’та талкуулоо', prc_p1_n:'Стандарт', prc_p1_f:'Биринчи ай: $500 орнотуу + $300 = <b>$800</b>. Андан ары — айына $300.', prc_p1_1:'Бизнесиңизге жеке ыңгайлаштыруу', prc_p1_2:'Бир WhatsApp номери', prc_p1_3:'Жоопторду ай сайын тактоо', prc_p1_4:'Айына бир өзгөртүү', prc_p1_5:'Айына бир жолу кыска отчёт', prc_p2_n:'Премиум', prc_p2_f:'Биринчи ай: $500 орнотуу + $500 = <b>$1,000</b>. Андан ары — айына $500.', prc_p2_1:'«Стандарттагы» баары', prc_p2_2:'Айына көбүрөөк өзгөртүү', prc_p2_3:'Шашылыш колдоо', prc_p2_4:'Кошумча WhatsApp номерлери', prc_roi_t:'Бул сиз үчүн актайбы?', prc_roi_d:'Бир сатуудан канча киреше аларыңызды жазыңыз — тариф актануусу үчүн айына канча кошумча сатуу керек экенин көрөсүз.', prc_roi_l:'Бир сатуудан киреше, $', prc_roi_std:'Стандарт, айына $300', prc_roi_prem:'Премиум, айына $500', prc_roi_u:'кошумча сатуу айына', prc_roi_u2:'кошумча сатуу айына', prc_roi_n:'Бул арифметика, натыйжага убада эмес: жардамчы тезирээк жооп берип, кардарларды жоготпоого жардам берет, бирок сатуулардын саны бизнесиңизден көз каранды. Бир жолку орнотуусуз.',  cl_label:'Биздин кардар', cl_desc:'мейманканалар тармагы, Бишкек', pl_title:'Бизнесиңизге AI жардамчыны туташтырыңыз',
     pl_lead:'Биз жардамчыны продуктуларыңызга жана кардарлардын көп берген суроолоруна ыңгайлаштырабыз, сиз менен чогуу сынайбыз жана ар айда колдойбуз. Төмөндөн тарифти тандаңыз.',
     pl_cta:'Бизнесимди талкуулоо',
     pl1:'Бизнесиңизге жеке ыңгайлаштыруу', pl2:'Сиз менен бирге сыноо', pl3:'Чоо-жайын жана көлөмүн WhatsApp’та жеке талкуулайбыз', pl5:'Стандарт: айына $300 — жоопторду ай сайын тактоо, айына бир өзгөртүү жана кыска отчёт. Бир жолку орнотуу $500 (бизнесиңиз тууралуу маалыматты жүктөйбүз, номерди туташтырабыз, сынайбыз жана команданы үйрөтөбүз)', pl6:'Премиум: айына $500 — көбүрөөк өзгөртүүлөр, шашылыш колдоо жана кошумча WhatsApp номерлери', pl7:'Жардамчы айына бир кошумча сатууну жабууга же жоготпоого жардам берсе, кызмат өзүн актайт, эгер ал сатуунун суммасы айлык төлөмдөн жогору болсо', pl4:'Кепилдик: алгачкы 14 күндө жардамчы кардарларыңыздын суроолоруна туура жооп бербесе — төлөмдү кайтарып беребиз',
