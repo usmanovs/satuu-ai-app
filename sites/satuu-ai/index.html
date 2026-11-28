@@ -232,6 +232,56 @@ footer .legal a{color:inherit;text-decoration:underline}
 .client-name{font-size:19px;font-weight:800;letter-spacing:-.01em;color:var(--em-ink);text-decoration:underline;text-decoration-color:rgba(16,160,108,.4);text-underline-offset:5px;transition:color .2s,text-decoration-color .2s}
 .client-name:hover{color:var(--em);text-decoration-color:var(--em2)}
 .client-desc{color:var(--muted);font-size:15px}
+
+/* pricing */
+#pilot{padding:72px 0}
+.pr-head{max-width:760px;margin:0 auto 36px;text-align:center}
+.pr-head h2{margin:10px 0 12px}
+.pr-head .lead{color:var(--muted);font-size:18px}
+.pr-how{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.pr-step{display:flex;gap:14px;background:#fff;border-radius:20px;box-shadow:var(--shadow);padding:22px}
+.pr-step.pr-sum{background:linear-gradient(135deg,#075a3d,#0b7a53 60%,#10a06c);color:#fff}
+.pr-n{width:34px;height:34px;border-radius:50%;background:var(--em-soft);color:var(--em);font-weight:800;display:grid;place-items:center;flex:none}
+.pr-sum .pr-n{background:rgba(255,255,255,.2);color:#fff}
+.pr-kind{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:2px}
+.pr-sum .pr-kind{color:#bff0d8}
+.pr-step b{display:block;font-size:17px;line-height:1.3}
+.pr-amt{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--em-ink);margin:6px 0}
+.pr-sum .pr-amt{color:#fff}
+.pr-step p{font-size:14.5px;color:var(--muted);line-height:1.55}
+.pr-sum p{color:#d3f3e4}
+.pr-plans{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;max-width:900px;margin:0 auto 24px}
+.pr-plan{position:relative;background:#fff;border-radius:24px;box-shadow:var(--shadow);padding:30px;display:flex;flex-direction:column}
+.pr-feat{box-shadow:0 0 0 2px var(--em2),var(--shadow)}
+.pr-badge{position:absolute;top:-13px;left:28px;background:var(--em2);color:#fff;font-size:12px;font-weight:800;letter-spacing:.04em;padding:5px 14px;border-radius:99px}
+.pr-plan h3{font-size:22px}
+.pr-price{display:flex;align-items:baseline;gap:8px;margin:10px 0 6px}
+.pr-price b{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pr-price span{color:var(--muted);font-weight:600}
+.pr-first{background:var(--em-soft);color:var(--em-ink);border-radius:12px;padding:10px 14px;font-size:14.5px;margin-bottom:18px}
+.pr-plan ul{list-style:none;display:grid;gap:11px;margin-bottom:24px;flex:1}
+.pr-plan li{display:flex;gap:10px;font-size:15.5px;line-height:1.45}
+.pr-plan li svg{width:18px;height:18px;color:var(--em2);flex:none;margin-top:3px}
+.pr-plan .btn{justify-content:center}
+.pr-guar{display:flex;align-items:center;gap:14px;max-width:900px;margin:0 auto 24px;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:16px 22px;font-weight:600}
+.pr-guar svg{width:28px;height:28px;color:var(--em);flex:none}
+.pr-roi{max-width:900px;margin:0 auto;background:linear-gradient(135deg,#075a3d,#0b7a53 60%,#10a06c);color:#fff;border-radius:24px;padding:28px 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px 30px;align-items:center}
+.pr-roi-h b{display:block;font-size:20px;margin-bottom:6px}
+.pr-roi-h span{color:#d3f3e4;font-size:15px;line-height:1.55}
+.pr-roi-in{display:grid;gap:6px;font-size:14px;color:#d3f3e4;font-weight:600}
+.pr-roi-in input{width:100%;padding:12px 14px;border-radius:12px;border:0;font:inherit;font-size:20px;font-weight:800;color:var(--ink)}
+.pr-roi-out{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pr-roi-out>div{background:rgba(255,255,255,.12);border-radius:16px;padding:14px 16px}
+.pr-roi-out span{display:block;font-size:13.5px;color:#d3f3e4}
+.pr-roi-out b{font-size:34px;font-weight:800;line-height:1.1;margin-right:8px}
+.pr-roi-out small{font-size:13.5px;color:#d3f3e4}
+.pr-roi-note{grid-column:1/-1;font-size:13px;color:#bff0d8;line-height:1.5}
+@media(max-width:860px){.pr-how,.pr-plans,.pr-roi{grid-template-columns:1fr}.pr-roi-out{grid-template-columns:1fr}.pr-price b{font-size:40px}}
+/* hero client chip */
+.hero-client{display:inline-flex;align-items:center;gap:10px;margin-top:18px;background:#fff;border-radius:99px;box-shadow:var(--shadow);padding:8px 16px 8px 10px;font-size:15px;color:var(--muted);transition:transform .25s}
+.hero-client svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--em-soft);color:var(--em)}
+.hero-client b{color:var(--em-ink);text-decoration:underline;text-decoration-color:rgba(16,160,108,.4);text-underline-offset:4px}
+.hero-client:hover{transform:translateY(-2px)}
 /* ===== design pass: nav that never wraps, section highlight, motion, FAQ ===== */
 .logo span,nav.links a,.nav .btn,.lang button{white-space:nowrap}
 nav.links{gap:clamp(14px,1.9vw,28px)}
@@ -342,6 +392,7 @@ details p{padding:0 24px 22px;line-height:1.7}
       <a href="#inbox" data-i18n="nav_inbox">Для команды</a>
       <a href="#numbers" data-i18n="nav_numbers">Номера</a>
       <a href="#for" data-i18n="nav_for">Для кого</a>
+      <a href="#pilot" data-i18n="nav_price">Тарифы</a>
       <a href="#faq" data-i18n="nav_faq">Вопросы</a>
     </nav>
     <div class="lang" role="group" aria-label="Language / Тил">
@@ -367,6 +418,7 @@ details p{padding:0 24px 22px;line-height:1.7}
         </a>
         <a class="btn btn-s" href="#demo" data-i18n="cta_how">Посмотреть, как работает</a>
       </div>
+      <a class="hero-client" href="https://www.jannat.kg/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span><span data-i18n="cl_label">Наш клиент</span>: <b>Jannat Hotels</b></span></a>
       <div class="trust">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="trust1">Русский и кыргызский</span></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="trust2">Без технических навыков</span></span>
@@ -392,17 +444,6 @@ details p{padding:0 24px 22px;line-height:1.7}
         </div>
       </div>
       <div class="cap" data-i18n="hc_cap">Пример диалога · вечером, вне рабочего времени</div>
-    </div>
-  </div>
-</section>
-
-<section class="clients" aria-label="Клиенты">
-  <div class="wrap">
-    <div class="client-card rv">
-      <span class="client-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
-      <span class="client-label" data-i18n="cl_label">Наш клиент</span>
-      <a class="client-name" href="https://www.jannat.kg/" target="_blank" rel="noopener">Jannat Hotels</a>
-      <span class="client-desc" data-i18n="cl_desc">сеть отелей, Бишкек</span>
     </div>
   </div>
 </section>
@@ -558,22 +599,53 @@ details p{padding:0 24px 22px;line-height:1.7}
 <!-- 7 PILOT -->
 <section id="pilot">
   <div class="wrap">
-    <div class="pilot-box rv">
-      <div style="position:relative">
-        <span class="eyebrow" data-i18n="pl_eye">Тарифы</span>
-        <h2 data-i18n="pl_title">Подключите AI-ассистента к вашему бизнесу</h2>
-        <p class="lead" data-i18n="pl_lead">Мы настраиваем ассистента под ваши продукты и частые вопросы клиентов, тестируем вместе с вами и сопровождаем каждый месяц. Выберите тариф ниже.</p>
-        <a class="btn btn-w" data-wa href="https://wa.me/996771002840" target="_blank" rel="noopener"><span data-i18n="pl_cta">Обсудить мой бизнес</span></a>
+    <div class="pr-head rv">
+      <span class="eyebrow" data-i18n="pl_eye">Тарифы</span>
+      <h2 data-i18n="prc_title">Сколько стоит и как вы платите</h2>
+      <p class="lead" data-i18n="prc_lead">Оплата состоит из двух частей: разовой настройки в начале и ежемесячной платы за работу ассистента. Ниже — что входит в каждую и сколько вы заплатите в первый месяц.</p>
+    </div>
+    <div class="pr-how rv">
+      <div class="pr-step"><span class="pr-n">1</span><div><span class="pr-kind" data-i18n="prc_s1_k">Платите один раз</span><b data-i18n="prc_s1_t">Разовая настройка</b><span class="pr-amt">$500</span><p data-i18n="prc_s1_d">В самом начале: загружаем знания о вашем бизнесе, подключаем номер WhatsApp, тестируем и обучаем вашу команду.</p></div></div>
+      <div class="pr-step"><span class="pr-n">2</span><div><span class="pr-kind" data-i18n="prc_s2_k">Платите каждый месяц</span><b data-i18n="prc_s2_t">Ежемесячная плата</b><span class="pr-amt" data-i18n="prc_s2_a">$300 или $500</span><p data-i18n="prc_s2_d">Пока вы пользуетесь ассистентом: мы настраиваем ответы, вносим изменения и присылаем отчёт. Сумма зависит от тарифа.</p></div></div>
+      <div class="pr-step pr-sum"><span class="pr-n">=</span><div><span class="pr-kind" data-i18n="prc_s3_k">Первый месяц</span><b data-i18n="prc_s3_t">Настройка + первая ежемесячная плата</b><span class="pr-amt" data-i18n="prc_s3_a">$800 или $1,000</span><p data-i18n="prc_s3_d">Со второго месяца вы платите только ежемесячную плату. Настройка больше не повторяется.</p></div></div>
+    </div>
+    <div class="pr-plans">
+      <article class="pr-plan pr-feat rv">
+        <span class="pr-badge" data-i18n="prc_rec">Рекомендуем</span>
+        <h3 data-i18n="prc_p1_n">Стандарт</h3>
+        <div class="pr-price"><b>$300</b><span data-i18n="prc_mo">в месяц</span></div>
+        <div class="pr-first"><span data-i18n="prc_p1_f">Первый месяц: $500 настройка + $300 = <b>$800</b>. Дальше — $300 в месяц.</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p1_1">Индивидуальная настройка под ваш бизнес</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p1_2">Один номер WhatsApp</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p1_3">Ежемесячная настройка ответов</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p1_4">Одно изменение в месяц</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p1_5">Короткий отчёт раз в месяц</span></li>
+        </ul>
+        <a class="btn btn-p" data-wa href="https://wa.me/996771002840" target="_blank" rel="noopener"><span data-i18n="prc_cta">Обсудить в WhatsApp</span></a>
+      </article>
+      <article class="pr-plan rv">
+        <h3 data-i18n="prc_p2_n">Премиум</h3>
+        <div class="pr-price"><b>$500</b><span data-i18n="prc_mo">в месяц</span></div>
+        <div class="pr-first"><span data-i18n="prc_p2_f">Первый месяц: $500 настройка + $500 = <b>$1,000</b>. Дальше — $500 в месяц.</span></div>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p2_1">Всё из тарифа «Стандарт»</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p2_2">Больше изменений в месяц</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p2_3">Приоритетная поддержка</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="prc_p2_4">Дополнительные номера WhatsApp</span></li>
+        </ul>
+        <a class="btn btn-s" data-wa href="https://wa.me/996771002840" target="_blank" rel="noopener"><span data-i18n="prc_cta">Обсудить в WhatsApp</span></a>
+      </article>
+    </div>
+    <div class="pr-guar rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="pl4">Гарантия: если за первые 14 дней ассистент не отвечает корректно на вопросы ваших клиентов — вернём оплату</span></div>
+    <div class="pr-roi rv">
+      <div class="pr-roi-h"><b data-i18n="prc_roi_t">Окупится ли это для вас?</b><span data-i18n="prc_roi_d">Укажите, сколько вы зарабатываете с одной продажи, и посмотрите, сколько дополнительных продаж в месяц нужно, чтобы тариф окупился.</span></div>
+      <label class="pr-roi-in"><span data-i18n="prc_roi_l">Доход с одной продажи, $</span><input id="roi-avg" type="number" min="1" step="1" value="100" inputmode="numeric"></label>
+      <div class="pr-roi-out">
+        <div><span data-i18n="prc_roi_std">Стандарт, $300 в месяц</span><b id="roi-std">3</b><small data-i18n="prc_roi_u">доп. продаж в месяц</small></div>
+        <div><span data-i18n="prc_roi_prem">Премиум, $500 в месяц</span><b id="roi-prem">5</b><small data-i18n="prc_roi_u2">доп. продаж в месяц</small></div>
       </div>
-      <ul>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl1">Индивидуальная настройка под ваш бизнес</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl2">Тестирование вместе с вами</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl3">Детали и объём обсуждаем лично, в WhatsApp</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl4">Гарантия: если за первые 14 дней ассистент не отвечает корректно на вопросы ваших клиентов — вернём оплату</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl5">Стандарт: $300 в месяц — ежемесячная настройка ответов, одно изменение в месяц и короткий отчёт. Разовая настройка $500 (загрузим знания о вашем бизнесе, подключим номер, протестируем и обучим команду)</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl6">Премиум: $500 в месяц — больше изменений, приоритетная поддержка и дополнительные номера WhatsApp</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="pl7">Сервис окупается, если ассистент помогает закрыть или не потерять одну дополнительную продажу в месяц, стоимость которой выше ежемесячной платы</span></li>
-      </ul>
+      <p class="pr-roi-note" data-i18n="prc_roi_n">Это арифметика, а не обещание результата: ассистент помогает отвечать быстрее и не терять клиентов, но число продаж зависит от вашего бизнеса. Без учёта разовой настройки.</p>
     </div>
   </div>
 </section>
@@ -643,7 +715,7 @@ details p{padding:0 24px 22px;line-height:1.7}
 
   /* Kyrgyz translations. Russian text is read from the markup itself. */
   var KY = {
-    nav_how:'Кантип иштейт', nav_demo:'Мисал', nav_for:'Кимдер үчүн', nav_faq:'Суроолор',
+    nav_how:'Кантип иштейт', nav_demo:'Мисал', nav_for:'Кимдер үчүн', nav_price:'Тарифтер', nav_faq:'Суроолор',
     cta_demo:'Менин курсумда көрсөтүңүз', cta_how:'Кантип иштээрин көрүү',
     badge:'Эрте жеткиликтүүлүк · жеке ыңгайлаштыруу',
     h1:'Сиз бош эмес болгондо — AI кардарларыңызга WhatsApp’та жооп берет',
@@ -708,7 +780,7 @@ details p{padding:0 24px 22px;line-height:1.7}
     a2_t:'Туризм', a2_d:'Туристтик агенттиктер, турлар, трансферлер, конок үйлөр',
     a3_t:'Чекене соода', a3_d:'Дүкөндөр, шоурумдар, онлайн витриналар',
     a4_t:'Кызмат көрсөтүү', a4_d:'Салондор, клиникалар, студиялар, сервистик компаниялар',
-    pl_eye:'Тарифтер', cl_label:'Биздин кардар', cl_desc:'мейманканалар тармагы, Бишкек', pl_title:'Бизнесиңизге AI жардамчыны туташтырыңыз',
+    pl_eye:'Тарифтер', prc_title:'Канча турат жана кантип төлөйсүз', prc_lead:'Төлөм эки бөлүктөн турат: башында бир жолку орнотуу жана жардамчынын иши үчүн ай сайынкы акы. Төмөндө — ар биринде эмне камтылары жана биринчи айда канча төлөйсүз.', prc_s1_k:'Бир жолу төлөйсүз', prc_s1_t:'Бир жолку орнотуу', prc_s1_d:'Эң башында: бизнесиңиз тууралуу маалыматты жүктөйбүз, WhatsApp номерин туташтырабыз, сынайбыз жана командаңызды үйрөтөбүз.', prc_s2_k:'Ар айда төлөйсүз', prc_s2_t:'Ай сайынкы акы', prc_s2_a:'$300 же $500', prc_s2_d:'Жардамчыны колдонгон убакытта: жоопторду жөндөйбүз, өзгөртүүлөрдү киргизебиз жана отчёт жөнөтөбүз. Сумма тарифке жараша.', prc_s3_k:'Биринчи ай', prc_s3_t:'Орнотуу + биринчи ай сайынкы акы', prc_s3_a:'$800 же $1,000', prc_s3_d:'Экинчи айдан баштап ай сайынкы акыны гана төлөйсүз. Орнотуу кайталанбайт.', prc_rec:'Сунуштайбыз', prc_mo:'айына', prc_cta:'WhatsApp’та талкуулоо', prc_p1_n:'Стандарт', prc_p1_f:'Биринчи ай: $500 орнотуу + $300 = <b>$800</b>. Андан ары — айына $300.', prc_p1_1:'Бизнесиңизге жеке ыңгайлаштыруу', prc_p1_2:'Бир WhatsApp номери', prc_p1_3:'Жоопторду ай сайын тактоо', prc_p1_4:'Айына бир өзгөртүү', prc_p1_5:'Айына бир жолу кыска отчёт', prc_p2_n:'Премиум', prc_p2_f:'Биринчи ай: $500 орнотуу + $500 = <b>$1,000</b>. Андан ары — айына $500.', prc_p2_1:'«Стандарттагы» баары', prc_p2_2:'Айына көбүрөөк өзгөртүү', prc_p2_3:'Шашылыш колдоо', prc_p2_4:'Кошумча WhatsApp номерлери', prc_roi_t:'Бул сиз үчүн актайбы?', prc_roi_d:'Бир сатуудан канча киреше аларыңызды жазыңыз — тариф актануусу үчүн айына канча кошумча сатуу керек экенин көрөсүз.', prc_roi_l:'Бир сатуудан киреше, $', prc_roi_std:'Стандарт, айына $300', prc_roi_prem:'Премиум, айына $500', prc_roi_u:'кошумча сатуу айына', prc_roi_u2:'кошумча сатуу айына', prc_roi_n:'Бул арифметика, натыйжага убада эмес: жардамчы тезирээк жооп берип, кардарларды жоготпоого жардам берет, бирок сатуулардын саны бизнесиңизден көз каранды. Бир жолку орнотуусуз.',  cl_label:'Биздин кардар', cl_desc:'мейманканалар тармагы, Бишкек', pl_title:'Бизнесиңизге AI жардамчыны туташтырыңыз',
     pl_lead:'Биз жардамчыны продуктуларыңызга жана кардарлардын көп берген суроолоруна ыңгайлаштырабыз, сиз менен чогуу сынайбыз жана ар айда колдойбуз. Төмөндөн тарифти тандаңыз.',
     pl_cta:'Бизнесимди талкуулоо',
     pl1:'Бизнесиңизге жеке ыңгайлаштыруу', pl2:'Сиз менен бирге сыноо', pl3:'Чоо-жайын жана көлөмүн WhatsApp’та жеке талкуулайбыз', pl5:'Стандарт: айына $300 — жоопторду ай сайын тактоо, айына бир өзгөртүү жана кыска отчёт. Бир жолку орнотуу $500 (бизнесиңиз тууралуу маалыматты жүктөйбүз, номерди туташтырабыз, сынайбыз жана команданы үйрөтөбүз)', pl6:'Премиум: айына $500 — көбүрөөк өзгөртүүлөр, шашылыш колдоо жана кошумча WhatsApp номерлери', pl7:'Жардамчы айына бир кошумча сатууну жабууга же жоготпоого жардам берсе, кызмат өзүн актайт, эгер ал сатуунун суммасы айлык төлөмдөн жогору болсо', pl4:'Кепилдик: алгачкы 14 күндө жардамчы кардарларыңыздын суроолоруна туура жооп бербесе — төлөмдү кайтарып беребиз',
@@ -901,6 +973,15 @@ details p{padding:0 24px 22px;line-height:1.7}
       }
     });
   });
+})();
+</script>
+<script>
+(function(){
+  var inp = document.getElementById('roi-avg'); if (!inp) return;
+  function calc(){ var v = parseFloat(inp.value); if (!(v > 0)) v = 1;
+    document.getElementById('roi-std').textContent = Math.ceil(300 / v);
+    document.getElementById('roi-prem').textContent = Math.ceil(500 / v); }
+  inp.addEventListener('input', calc); calc();
 })();
 </script>
 </body>
