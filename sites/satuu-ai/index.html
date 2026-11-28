@@ -282,6 +282,9 @@ footer .legal a{color:inherit;text-decoration:underline}
 .hero-client svg{width:30px;height:30px;padding:6px;border-radius:50%;background:var(--em-soft);color:var(--em)}
 .hero-client b{color:var(--em-ink);text-decoration:underline;text-decoration-color:rgba(16,160,108,.4);text-underline-offset:4px}
 .hero-client:hover{transform:translateY(-2px)}
+
+.hero-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:6px}
+.hero-top .hero-client{margin-top:0}
 /* ===== design pass: nav that never wraps, section highlight, motion, FAQ ===== */
 .logo span,nav.links a,.nav .btn,.lang button{white-space:nowrap}
 nav.links{gap:clamp(14px,1.9vw,28px)}
@@ -408,7 +411,10 @@ details p{padding:0 24px 22px;line-height:1.7}
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="badge" data-i18n="badge">Ранний доступ · индивидуальная настройка</div>
+      <div class="hero-top">
+        <div class="badge" data-i18n="badge">Ранний доступ · индивидуальная настройка</div>
+        <a class="hero-client" href="https://www.jannat.kg/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span><span data-i18n="cl_label">Наш клиент</span>: <b>Jannat Hotels</b></span></a>
+      </div>
       <h1 data-i18n="h1">Пока вы заняты — AI отвечает вашим клиентам в WhatsApp</h1>
       <p class="sub" data-i18n="sub">Для онлайн-курсов и школ: отвечает студентам на вопросы о цене, датах и программе и помогает довести человека до записи. На русском и кыргызском.</p>
       <div class="cta-row">
@@ -418,7 +424,6 @@ details p{padding:0 24px 22px;line-height:1.7}
         </a>
         <a class="btn btn-s" href="#demo" data-i18n="cta_how">Посмотреть, как работает</a>
       </div>
-      <a class="hero-client" href="https://www.jannat.kg/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span><span data-i18n="cl_label">Наш клиент</span>: <b>Jannat Hotels</b></span></a>
       <div class="trust">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="trust1">Русский и кыргызский</span></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="trust2">Без технических навыков</span></span>
