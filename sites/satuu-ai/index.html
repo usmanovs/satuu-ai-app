@@ -303,6 +303,10 @@ a.cl-card:hover{transform:translateY(-4px)}
 .cl-next b{color:#fff}.cl-next .cl-d{color:#d3f3e4}.cl-next .cl-ico{background:rgba(255,255,255,.18);color:#fff}
 .cl-next .btn{margin-top:auto;background:#fff;color:var(--em-ink);justify-content:center}
 @media(max-width:700px){.cl-grid{grid-template-columns:1fr}}
+
+.cl-logo{display:flex;align-items:center;justify-content:center;background:#191919;border-radius:16px;padding:18px 22px;width:100%;margin-bottom:8px}
+.cl-logo img{height:56px;width:auto;max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* ===== design pass: nav that never wraps, section highlight, motion, FAQ ===== */
 .logo span,nav.links a,.nav .btn,.lang button{white-space:nowrap}
 nav.links{gap:clamp(14px,1.9vw,28px)}
@@ -431,7 +435,6 @@ details p{padding:0 24px 22px;line-height:1.7}
     <div>
       <div class="hero-top">
         <div class="badge" data-i18n="badge">Ранний доступ · индивидуальная настройка</div>
-        <a class="hero-client" href="https://www.jannat.kg/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg><span><span data-i18n="cl_label">Наш клиент</span>: <b>Jannat Hotels</b></span></a>
       </div>
       <h1 data-i18n="h1">Пока вы заняты — AI отвечает вашим клиентам в WhatsApp</h1>
       <p class="sub" data-i18n="sub">Для онлайн-курсов и школ: отвечает студентам на вопросы о цене, датах и программе и помогает довести человека до записи. На русском и кыргызском.</p>
@@ -480,8 +483,8 @@ details p{padding:0 24px 22px;line-height:1.7}
     </div>
     <div class="cl-grid">
       <a class="cl-card rv" href="https://www.jannat.kg/" target="_blank" rel="noopener">
-        <span class="cl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
-        <b>Jannat Hotels</b>
+        <span class="cl-logo"><img src="/clients/jannat-logo.svg" width="184" height="60" alt="Jannat Hotels &amp; Resorts" loading="lazy" decoding="async"></span>
+        <b class="sr">Jannat Hotels</b>
         <span class="cl-d" data-i18n="cl2_d">Сеть отелей · Бишкек</span>
         <span class="cl-link">jannat.kg →</span>
       </a>
