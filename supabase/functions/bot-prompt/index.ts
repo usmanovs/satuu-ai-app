@@ -1,0 +1,32 @@
+// The bot's own settings text for one business, for n8n.
+// POST { "business_id": "<uuid>" } with `Authorization: Bearer <integration key>` (the same key the n8n function uses;
+// it maps to exactly one business, and business_id must match it). Returns { "prompt": "<text>" }, empty when nothing
+// has been saved. Kept separate from the `n8n` function so the live bot integration is not touched.
+import { createClient } from 'npm:@supabase/supabase-js@2';
+
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+async function sha256Hex(input: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== 'POST') return reply({ error: 'method_not_allowed' }, 405);
+  const m = /^Bearer\s+(\S+)$/i.exec(req.headers.get('authorization') ?? '');
+  if (!m) return reply({ error: 'unauthorized' }, 401);
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return reply({ error: 'bad_request' }, 400); }
+
+  const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: business, error } = await db.rpc('resolve_integration_key', { p_hash: await sha256Hex(m[1]) });
+  if (error || !business) return reply({ error: 'unauthorized' }, 401);
+  if (body?.business_id !== business) return reply({ error: 'business_mismatch' }, 403);
+
+  const { data, error: e2 } = await db.rpc('get_bot_prompt', { p_business: business });
+  if (e2) { console.error('get_bot_prompt failed:', e2.message); return reply({ error: 'server_error' }, 500); }
+  return reply({ prompt: typeof data === 'string' ? data : '' });
+});

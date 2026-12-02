@@ -15,17 +15,20 @@ Migration `20261202000031_bot_settings.sql` (already applied to the live project
   Saving with a stale version fails with `conflict`, so two people cannot overwrite each other.
 - The monthly counter is a soft limit: it is shown, and a warning appears when it is reached, but saving is not blocked.
 
-## What the bot needs (one change in n8n, not done yet)
-The bot reads `prompt_text` only after n8n is told to. In workflow 1 ("Bot: Receive and Reply"):
-1. Add a node before "Build Persona" that calls the database function with the service role:
-   `POST {SUPABASE_URL}/rest/v1/rpc/get_bot_prompt` with body `{"p_business": "<business id>"}`
-   (headers `apikey` and `Authorization: Bearer <service role key>`; use the same Supabase credential as the "Recent Chat" node).
-   The function returns plain text, empty when nothing has been saved yet. It is granted to `service_role` only.
-2. In "Build Persona", append that text to the end of the persona after the shared rules. The text says that it
-   overrides the general rules except honesty about being an AI and the opt-out and privacy rules.
-3. Run workflow 7 ("Tests: Bot Regression") after wiring it, as for any prompt change.
+## What the bot needs (one change in n8n)
+Edge Function `bot-prompt` (separate from the `n8n` function, so the live bot integration is untouched):
+`POST https://mejaptdkcwxwcetxfdtr.supabase.co/functions/v1/bot-prompt` with body `{"business_id": "<id>"}` and the same
+`Authorization` header as the other n8n nodes (credential "Satuu Supabase"). It returns `{"prompt": "<text>"}`, empty when
+nothing is saved. The key maps to one business and business_id must match it.
 
-The workflow currently serves one business. A separate client business needs its own `business_id` passed in step 1.
+In workflow 1 ("Bot: Receive and Reply"):
+1. Add an HTTP Request node "Get Bot Settings" between "Build Persona Raw" and "Build Persona", with On Error = continue
+   and Always Output Data on, so the bot still answers if the call fails.
+2. In "Build Persona", append `prompt` (when it is a non-empty string) to the end of the persona.
+3. Check that "Trim Persona", which runs next, does not cut off the appended text.
+4. Run workflow 7 ("Tests: Bot Regression") once after wiring it, as for any prompt change.
+
+The workflow currently serves one business. A separate client business needs its own `business_id` and integration key.
 
 ## Setup assistant and test chat
 The page has a chat helper: the account manager or the client writes what to change in plain words, the helper proposes
