@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedSections, defaultSettings, describeChanges, normalizeSettings, renderBotPrompt } from '@/lib/botSettings';
+import { changedSections, composeContacts, defaultSettings, describeChanges, normalizeSettings, parseContacts, renderBotPrompt } from '@/lib/botSettings';
 
 describe('normalizeSettings', () => {
   it('turns an empty object into complete defaults', () => {
@@ -61,5 +61,28 @@ describe('describeChanges', () => {
   });
   it('returns nothing when the versions are the same', () => {
     expect(describeChanges(defaultSettings(), defaultSettings())).toEqual([]);
+  });
+});
+
+describe('contacts', () => {
+  it('splits an older comma list into separate fields', () => {
+    const c = parseContacts('info@getforce.org, Instagram getforce_bootcamp, Telegram t.me/ai_bootcamp');
+    expect(c.email).toBe('info@getforce.org');
+    expect(c.instagram).toBe('getforce_bootcamp');
+    expect(c.telegram).toBe('t.me/ai_bootcamp');
+  });
+  it('recognises phones and websites without labels', () => {
+    const c = parseContacts('+996 700 264 555\ngetforce.org');
+    expect(c.phone).toBe('+996 700 264 555');
+    expect(c.website).toBe('getforce.org');
+  });
+  it('keeps the same values when composed and parsed again', () => {
+    const a = parseContacts('info@getforce.org, Instagram getforce_bootcamp, +996 700 264 555');
+    expect(parseContacts(composeContacts(a))).toEqual(a);
+  });
+  it('writes one line per kind into the bot text', () => {
+    const s = defaultSettings();
+    s.business.contact = composeContacts({ phone: '', email: 'a@b.kg', instagram: 'x', telegram: '', website: '', other: '' });
+    expect(renderBotPrompt(s)).toContain('Contacts to share with customers: Email: a@b.kg; Instagram: x');
   });
 });

@@ -75,6 +75,49 @@ export function cleanSettings(s: BotSettings): BotSettings {
 
 const lines = (text: string): string[] => text.split('\n').map((l) => l.trim()).filter(Boolean);
 
+/** Contacts are stored as one text (a line per kind) so older saved settings keep working; the page edits them as separate fields. */
+export type ContactKey = 'phone' | 'email' | 'instagram' | 'telegram' | 'website' | 'other';
+export const CONTACT_FIELDS: { key: ContactKey; label: string; label_in_text: string; placeholder: string }[] = [
+  { key: 'phone', label: 'Телефон / WhatsApp', label_in_text: 'Телефон', placeholder: '+996 700 000 000' },
+  { key: 'email', label: 'Email', label_in_text: 'Email', placeholder: 'info@example.com' },
+  { key: 'instagram', label: 'Instagram', label_in_text: 'Instagram', placeholder: 'getforce_bootcamp' },
+  { key: 'telegram', label: 'Telegram', label_in_text: 'Telegram', placeholder: 't.me/example' },
+  { key: 'website', label: 'Сайт', label_in_text: 'Сайт', placeholder: 'getforce.org' },
+  { key: 'other', label: 'Другое', label_in_text: 'Другое', placeholder: '' },
+];
+
+const LABELS: [ContactKey, RegExp][] = [
+  ['phone', /^(телефон|тел\.?|phone|whatsapp|ватсап|вацап)\s*[:\-]?\s*/i],
+  ['email', /^(e-?mail|почта|email)\s*[:\-]?\s*/i],
+  ['instagram', /^(instagram|инстаграм|insta)\s*[:\-]?\s*/i],
+  ['telegram', /^(telegram|телеграм|tg)\s*[:\-]?\s*/i],
+  ['website', /^(сайт|website|web|site)\s*[:\-]?\s*/i],
+  ['other', /^(другое|other)\s*[:\-]?\s*/i],
+];
+
+/** Splits a stored contact text into the separate fields. Understands labelled lines and plain comma lists. */
+export function parseContacts(text: string): Record<ContactKey, string> {
+  const out: Record<ContactKey, string> = { phone: '', email: '', instagram: '', telegram: '', website: '', other: '' };
+  const add = (k: ContactKey, v: string) => { const t = v.trim(); if (t) out[k] = out[k] ? `${out[k]}, ${t}` : t; };
+  for (const raw of text.split(/[\n;,]+/)) {
+    const piece = raw.trim();
+    if (!piece) continue;
+    const hit = LABELS.find(([, re]) => re.test(piece));
+    if (hit) { add(hit[0], piece.replace(hit[1], '')); continue; }
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(piece)) add('email', piece);
+    else if (/t\.me\//i.test(piece)) add('telegram', piece);
+    else if (/instagram\.com\//i.test(piece)) add('instagram', piece);
+    else if (/^\+?[\d\s()\-]{7,}$/.test(piece)) add('phone', piece);
+    else if (/^(https?:\/\/|www\.)/i.test(piece) || /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(piece)) add('website', piece);
+    else add('other', piece);
+  }
+  return out;
+}
+
+export function composeContacts(c: Record<ContactKey, string>): string {
+  return CONTACT_FIELDS.filter((f) => c[f.key].trim()).map((f) => `${f.label_in_text}: ${c[f.key].trim()}`).join('\n');
+}
+
 /**
  * The text the bot reads. It is stored beside the settings when they are saved, and the bot workflow
  * appends it to its shared rules. Empty fields are left out.
@@ -88,7 +131,7 @@ export function renderBotPrompt(input: BotSettings): string {
   if (s.business.about.trim()) biz.push(`About the business: ${s.business.about.trim()}`);
   if (s.business.address.trim()) biz.push(`Address: ${s.business.address.trim()}`);
   if (s.business.hours.trim()) biz.push(`Working hours: ${s.business.hours.trim()}`);
-  if (s.business.contact.trim()) biz.push(`Contacts to share with customers: ${s.business.contact.trim()}`);
+  if (s.business.contact.trim()) biz.push(`Contacts to share with customers: ${lines(s.business.contact).join('; ')}`);
   if (biz.length) out.push('BUSINESS FACTS', ...biz, '');
 
   const style: string[] = [];

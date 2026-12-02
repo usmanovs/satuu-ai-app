@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { supabase } from '@/lib/supabase';
 import {
-  cleanSettings, defaultSettings, describeChanges, LENGTH_LABEL, normalizeSettings, renderBotPrompt, TONE_LABEL,
+  cleanSettings, composeContacts, CONTACT_FIELDS, defaultSettings, describeChanges, LENGTH_LABEL, normalizeSettings, parseContacts, renderBotPrompt, TONE_LABEL,
   type BotSettings, type Length, type Tone,
 } from '@/lib/botSettings';
 
@@ -68,6 +68,32 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 const sel = 'h-9 w-full rounded-md border bg-card px-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+/** The contact fields. They keep their own text while typing (so spaces are not lost) and re-read the saved text only when it changes from outside. */
+function ContactFields({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [vals, setVals] = useState(() => parseContacts(value));
+  const last = useRef(value);
+  useEffect(() => { if (value !== last.current) { last.current = value; setVals(parseContacts(value)); } }, [value]);
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-[13px] font-medium">Контакты для клиентов</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {CONTACT_FIELDS.map((f) => (
+          <Field key={f.key} label={f.label}>
+            <Input value={vals[f.key]} placeholder={f.placeholder} onChange={(e) => {
+              const next = { ...vals, [f.key]: e.target.value };
+              setVals(next);
+              const text = composeContacts(next);
+              last.current = text;
+              onChange(text);
+            }} />
+          </Field>
+        ))}
+      </div>
+      <p className="text-[12px] text-muted-foreground">Бот называет клиентам только заполненные поля. Несколько значений в одном поле можно писать через запятую.</p>
+    </fieldset>
+  );
+}
 
 /** A small chat: a list of bubbles and one input. Enter sends, Shift+Enter starts a new line. */
 function ChatBox({ children, onSend, busy, placeholder, prefill, onPrefillUsed, disabled }: {
@@ -367,8 +393,8 @@ export function BotSettingsPanel() {
                       <Field label="Название"><Input value={draft.business.name} onChange={(e) => setIn('business', { name: e.target.value })} /></Field>
                       <Field label="Часы работы" hint="Например: ежедневно 09:00–21:00"><Input value={draft.business.hours} onChange={(e) => setIn('business', { hours: e.target.value })} /></Field>
                       <Field label="Адрес"><Input value={draft.business.address} onChange={(e) => setIn('business', { address: e.target.value })} /></Field>
-                      <Field label="Контакты для клиентов" hint="Телефон, Instagram, сайт"><Input value={draft.business.contact} onChange={(e) => setIn('business', { contact: e.target.value })} /></Field>
                     </div>
+                    <ContactFields value={draft.business.contact} onChange={(v) => setIn('business', { contact: v })} />
                     <Field label="Коротко о бизнесе" hint="2–4 предложения: чем занимаетесь и чем отличаетесь.">
                       <Textarea rows={3} value={draft.business.about} onChange={(e) => setIn('business', { about: e.target.value })} />
                     </Field>
