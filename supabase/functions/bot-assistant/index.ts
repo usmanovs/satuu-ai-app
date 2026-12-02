@@ -142,11 +142,16 @@ Deno.serve(async (req) => {
             properties: { reply: { type: 'string' }, summary: { type: 'string' }, settings: { anyOf: [SETTINGS_SCHEMA, { type: 'null' }] } },
           },
         }],
-        tool_choice: { type: 'tool', name: 'respond' },
       });
+      // Some models do not accept a forced tool choice, so the tool is offered and the prompt asks for it. If the model
+      // answers in plain text instead, that text is shown as the reply and nothing is changed.
       const block = (data.content ?? []).find((b: any) => b.type === 'tool_use');
       const input = block?.input;
-      if (!input || typeof input.reply !== 'string') return reply({ error: 'ai_failed' }, 502);
+      if (!input || typeof input.reply !== 'string') {
+        const text = (data.content ?? []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n').trim();
+        if (!text) return reply({ error: 'ai_failed' }, 502);
+        return reply({ reply: text, summary: '', settings: null });
+      }
       return reply({ reply: input.reply, summary: typeof input.summary === 'string' ? input.summary.slice(0, 300) : '', settings: input.settings ?? null });
     }
 
