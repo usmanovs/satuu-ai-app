@@ -156,3 +156,43 @@ export function changedSections(a: BotSettings, b: BotSettings): string[] {
   ];
   return names.filter(([, p, q]) => JSON.stringify(p) !== JSON.stringify(q)).map(([n]) => n);
 }
+
+const clip = (t: string, n = 70): string => { const x = t.replace(/\s+/g, ' ').trim(); return x.length > n ? `${x.slice(0, n - 1)}…` : x; };
+const show = (t: string): string => (t.trim() ? `«${clip(t)}»` : 'пусто');
+
+/** Plain-Russian lines that say what a proposed version changes, for the "apply?" card. */
+export function describeChanges(from: BotSettings, to: BotSettings): string[] {
+  const a = cleanSettings(from); const b = cleanSettings(to);
+  const out: string[] = [];
+  const scalar = (label: string, x: string, y: string) => { if (x !== y) out.push(`${label}: ${show(x)} → ${show(y)}`); };
+  scalar('Название', a.business.name, b.business.name);
+  scalar('О бизнесе', a.business.about, b.business.about);
+  scalar('Адрес', a.business.address, b.business.address);
+  scalar('Часы работы', a.business.hours, b.business.hours);
+  scalar('Контакты', a.business.contact, b.business.contact);
+  scalar('Имя ассистента', a.assistant.name, b.assistant.name);
+  scalar('Тон', TONE_LABEL[a.assistant.tone], TONE_LABEL[b.assistant.tone]);
+  scalar('Длина ответов', LENGTH_LABEL[a.assistant.length], LENGTH_LABEL[b.assistant.length]);
+  scalar('Эмодзи', a.assistant.emoji ? 'можно' : 'нельзя', b.assistant.emoji ? 'можно' : 'нельзя');
+  scalar('Языки', a.assistant.languages, b.assistant.languages);
+  scalar('Когда звать человека', a.handoff.triggers, b.handoff.triggers);
+  scalar('Кто свяжется', a.handoff.contact, b.handoff.contact);
+  scalar('Вне рабочих часов', a.handoff.afterHours, b.handoff.afterHours);
+  scalar('Правила «всегда»', a.rules.always, b.rules.always);
+  scalar('Правила «никогда»', a.rules.never, b.rules.never);
+  scalar('Заметки', a.notes, b.notes);
+
+  const keyed = <T,>(label: string, xs: T[], ys: T[], key: (t: T) => string, text: (t: T) => string) => {
+    const xm = new Map(xs.map((t) => [key(t).trim().toLowerCase(), t]));
+    const ym = new Map(ys.map((t) => [key(t).trim().toLowerCase(), t]));
+    for (const [k, t] of ym) {
+      const old = xm.get(k);
+      if (!old) out.push(`Добавлено (${label}): ${clip(text(t), 90)}`);
+      else if (JSON.stringify(old) !== JSON.stringify(t)) out.push(`Изменено (${label}): ${clip(text(t), 90)}`);
+    }
+    for (const [k, t] of xm) if (!ym.has(k)) out.push(`Удалено (${label}): ${clip(text(t), 90)}`);
+  };
+  keyed('услуга', a.offers, b.offers, (o) => o.name, (o) => [o.name, o.price].filter(Boolean).join(': '));
+  keyed('вопрос', a.faq, b.faq, (f) => f.q, (f) => f.q);
+  return out;
+}

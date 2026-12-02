@@ -27,6 +27,14 @@ The bot reads `prompt_text` only after n8n is told to. In workflow 1 ("Bot: Rece
 
 The workflow currently serves one business. A separate client business needs its own `business_id` passed in step 1.
 
-## Not included yet
-A test chat inside the page. It needs a test entry in the workflow (workflow 7 already has one for scripted chats), so it
-can be added once the step above is in place.
+## Setup assistant and test chat
+The page has a chat helper: the account manager or the client writes what to change in plain words, the helper proposes
+the edit, the person applies it, tests it and saves it (one save = one change on the monthly counter). The "Тест бота" tab
+lets them write to the bot as a customer, using the unsaved draft.
+- Both run through the Edge Function `supabase/functions/bot-assistant` (JWT required; the caller must be an owner or
+  director of the business, checked by `get_bot_settings`). It calls the Anthropic API and needs the secret
+  **`ANTHROPIC_API_KEY`** (Supabase -> Edge Functions -> Secrets). Optional secret `BOT_ASSISTANT_MODEL` (default `claude-sonnet-5-5`).
+  Without the key the page shows a message saying the helper is not connected.
+- The test chat is a preview played by the model from the saved-or-draft settings plus a few general rules. It is not the real
+  n8n bot, so answers can differ until n8n reads the settings (section above).
+- Each call costs API tokens. Limits: at most 20 messages and 4,000 characters per message, 60,000 characters of settings.

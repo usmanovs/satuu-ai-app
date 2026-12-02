@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedSections, defaultSettings, normalizeSettings, renderBotPrompt } from '@/lib/botSettings';
+import { changedSections, defaultSettings, describeChanges, normalizeSettings, renderBotPrompt } from '@/lib/botSettings';
 
 describe('normalizeSettings', () => {
   it('turns an empty object into complete defaults', () => {
@@ -44,5 +44,22 @@ describe('changedSections', () => {
     b.faq = [{ q: 'Parking?', a: 'Free parking.' }];
     expect(changedSections(a, b)).toEqual(['Частые вопросы']);
     expect(changedSections(a, a)).toEqual([]);
+  });
+});
+
+describe('describeChanges', () => {
+  it('says what was added, changed and removed', () => {
+    const a = defaultSettings(); const b = defaultSettings();
+    a.faq = [{ q: 'Parking?', a: 'No.' }, { q: 'Pets?', a: 'No.' }];
+    b.faq = [{ q: 'Parking?', a: 'Yes, free.' }, { q: 'Wi-Fi?', a: 'Yes.' }];
+    b.business.hours = '09:00-21:00';
+    const lines = describeChanges(a, b);
+    expect(lines).toContain('Часы работы: пусто → «09:00-21:00»');
+    expect(lines).toContain('Изменено (вопрос): Parking?');
+    expect(lines).toContain('Добавлено (вопрос): Wi-Fi?');
+    expect(lines).toContain('Удалено (вопрос): Pets?');
+  });
+  it('returns nothing when the versions are the same', () => {
+    expect(describeChanges(defaultSettings(), defaultSettings())).toEqual([]);
   });
 });
