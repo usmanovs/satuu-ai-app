@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, ChartColumn, LogOut, MessageSquareText, Moon, Radio, Sun, Timer, Users } from 'lucide-react';
+import { Bell, Bot, ChartColumn, LogOut, MessageSquareText, Moon, Radio, Sun, Timer, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ChatPanel } from '@/components/ChatPanel';
 import { ConversationList, type Filter } from '@/components/ConversationList';
 import { AnalyticsPanel } from '@/components/AnalyticsPanel';
 import { TeamPanel } from '@/components/TeamPanel';
+import { BotSettingsPanel } from '@/components/BotSettingsPanel';
 import { displayName, formatAgo, hotWaitingMin, isHotAlert, isUnread, needsManager } from '@/lib/format';
 import type { BotAlert, Conversation, InboxBackend, IntegrationStatus, Me, Member, Message, Outcome, PurchasedOption, SendInput, SendResult, WaNumber } from '@/lib/types';
 
@@ -52,11 +53,11 @@ function dailyMotto(now: number): string {
   return MOTTOS[Math.floor(now / 86_400_000) % MOTTOS.length];
 }
 
-type View = 'inbox' | 'team' | 'analytics';
-const PATHS: Record<View, string> = { inbox: '/', team: '/team', analytics: '/analytics' };
+type View = 'inbox' | 'team' | 'analytics' | 'bot';
+const PATHS: Record<View, string> = { inbox: '/', team: '/team', analytics: '/analytics', bot: '/bot' };
 function viewFromPath(): View {
   const p = window.location.pathname.replace(/\/+$/, '');
-  return p === '/analytics' ? 'analytics' : p === '/team' ? 'team' : 'inbox';
+  return p === '/analytics' ? 'analytics' : p === '/team' ? 'team' : p === '/bot' ? 'bot' : 'inbox';
 }
 
 export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
@@ -292,6 +293,11 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           </Badge>
           {me && (
             <>
+              {me.role !== 'manager' && (
+                <Button variant={view === 'bot' ? 'default' : 'outline'} size="sm" onClick={() => setView(view === 'bot' ? 'inbox' : 'bot')}>
+                  <Bot />{view === 'bot' ? 'К диалогам' : 'Настройка бота'}
+                </Button>
+              )}
               {me.role === 'owner' && (
                 <>
                   <Button variant={view === 'analytics' ? 'default' : 'outline'} size="sm" onClick={() => setView(view === 'analytics' ? 'inbox' : 'analytics')}>
@@ -311,7 +317,11 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
         </div>
       </header>
 
-      {view === 'analytics' && me?.role === 'owner' ? (
+      {view === 'bot' && me && me.role !== 'manager' ? (
+        <main className="min-h-0 flex-1">
+          <BotSettingsPanel />
+        </main>
+      ) : view === 'analytics' && me?.role === 'owner' ? (
         <main className="min-h-0 flex-1">
           <AnalyticsPanel backend={backend} me={me} />
         </main>
