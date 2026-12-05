@@ -88,6 +88,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
   const [members, setMembers] = useState<Member[]>([]);
   const [numbers, setNumbers] = useState<WaNumber[]>([]);
   const [assignee, setAssignee] = useState('all');
+  const [numberFilter, setNumberFilter] = useState('all'); // 'all' | wa_number id (owner/director, several numbers)
   const [outcomeBusy, setOutcomeBusy] = useState<string | null>(null);
   const [outcomeError, setOutcomeError] = useState<Record<string, string>>({});
   const [integration, setIntegration] = useState<IntegrationStatus | null>(null);
@@ -167,6 +168,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
     setBotViewState(next);
     saveBotView(next);
     setSelectedId(null); // the open chat may belong to the other bot
+    setNumberFilter('all'); // the chosen number may belong to the other bot
   }, []);
   const viewConvs = useMemo(() => (convs === null ? null : filterByBot(convs, numbers, activeBotView)), [convs, numbers, activeBotView]);
   const botCounts = useMemo(() => countByBot(convs ?? [], numbers), [convs, numbers]);
@@ -361,6 +363,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
             filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} now={now}
             sortByLead={sortByLead} onSortByLead={setSortByLead}
             members={members} numbers={numbers} canFilterByAssignee={me !== null && me.role !== 'manager'} assignee={assignee} onAssignee={setAssignee}
+            numberFilter={numberFilter} onNumberFilter={setNumberFilter}
           />
         </div>
         <section className={`${selectedId ? 'block' : 'hidden md:block'} h-full min-h-0`}>

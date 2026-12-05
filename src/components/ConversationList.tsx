@@ -57,19 +57,19 @@ interface Props {
   canFilterByAssignee: boolean;
   assignee: string;
   onAssignee: (v: string) => void;
+  /** owner/director only, when there is more than one number: filter by the WhatsApp number a chat is on ('all' | wa_number id) */
+  numberFilter: string;
+  onNumberFilter: (v: string) => void;
 }
 
-export function ConversationList({ conversations, loadError, selectedId, onSelect, filter, onFilter, query, onQuery, now, sortByLead, onSortByLead, members, numbers, canFilterByAssignee, assignee }: Props) {
-  // The tag only helps when a chat is on an unusual number: hide it on the number most chats use.
-  const mainNumber = (() => {
-    const counts = new Map<string, number>();
-    for (const c of conversations ?? []) counts.set(c.wa_number_id, (counts.get(c.wa_number_id) ?? 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-  })();
+export function ConversationList({ conversations, loadError, selectedId, onSelect, filter, onFilter, query, onQuery, now, sortByLead, onSortByLead, members, numbers, canFilterByAssignee, assignee, numberFilter, onNumberFilter }: Props) {
+  // Several numbers: every chat shows which number it is on, and the list can be filtered by number.
+  const showNumbers = canFilterByAssignee && numbers.length > 1;
   const all = conversations ?? [];
   const q = query.trim().toLowerCase();
   const filtered = all.filter((c) => {
     if (filter === 'needs_manager' ? !needsManager(c) : filter === 'no_outcome' ? !needsOutcome(c, now) : filter !== 'all' && c.state !== filter) return false;
+    if (numberFilter !== 'all' && c.wa_number_id !== numberFilter) return false;
     if (assignee === 'none' && c.assigned_to) return false;
     if (assignee !== 'all' && assignee !== 'none' && c.assigned_to !== assignee) return false;
     if (!q) return true;
@@ -101,6 +101,18 @@ export function ConversationList({ conversations, loadError, selectedId, onSelec
           >
             <ArrowDownWideNarrow className="size-3.5" />По вероятности покупки
           </button>
+          {showNumbers && (
+            <select
+              value={numberFilter}
+              onChange={(e) => onNumberFilter(e.target.value)}
+              aria-label="Фильтр по номеру WhatsApp"
+              title="Показать диалоги одного номера WhatsApp"
+              className="h-7 min-w-0 max-w-[55%] truncate rounded-md border bg-card px-2 text-xs font-medium"
+            >
+              <option value="all">Все номера</option>
+              {numbers.filter((n) => all.some((c) => c.wa_number_id === n.id)).map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
+            </select>
+          )}
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Фильтр по статусу">
           {FILTERS.map((f) => (
@@ -180,7 +192,7 @@ export function ConversationList({ conversations, loadError, selectedId, onSelec
                       <span className={cn('truncate text-[13px]', unread ? 'text-foreground' : 'text-muted-foreground')}>{previewText(c.last_message_preview)}</span>
                       {unread && <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none text-primary-foreground" aria-label={`Непрочитано: ${unreadBadge(c)}`}>{unreadBadge(c)}</span>}
                     </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">{waiting !== null && <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold', waiting >= 15 ? 'border-red-300 bg-red-50 text-red-800' : 'border-orange-300 bg-orange-50 text-orange-800')} title="Горячий лид ждёт человека: напишите или отправьте голосовое">⏱ ждёт {formatWait(waiting)}</span>}{needsOutcome(c, now) && <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700" title="Клиент молчит 3+ дня. Отметьте итог: купил или не купит, и причину">📝 Итог не отмечен</span>}{needsManager(c) && <span className="manager-flag inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-800" title={c.manager_needed_reason ?? 'AI просит подключить менеджера'}><span className="wave" role="img" aria-label="Нужен менеджер">🙋</span>Нужен менеджер</span>}{canFilterByAssignee && c.wa_number_id !== mainNumber && <span className="text-[11px] text-muted-foreground" title="Номер WhatsApp, на который написал клиент">☎ {numbers.find((n) => n.id === c.wa_number_id)?.label ?? '—'}</span>}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">{waiting !== null && <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold', waiting >= 15 ? 'border-red-300 bg-red-50 text-red-800' : 'border-orange-300 bg-orange-50 text-orange-800')} title="Горячий лид ждёт человека: напишите или отправьте голосовое">⏱ ждёт {formatWait(waiting)}</span>}{needsOutcome(c, now) && <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700" title="Клиент молчит 3+ дня. Отметьте итог: купил или не купит, и причину">📝 Итог не отмечен</span>}{needsManager(c) && <span className="manager-flag inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-800" title={c.manager_needed_reason ?? 'AI просит подключить менеджера'}><span className="wave" role="img" aria-label="Нужен менеджер">🙋</span>Нужен менеджер</span>}{showNumbers && <span className="text-[11px] text-muted-foreground" title="Номер WhatsApp, на который написал клиент">☎ {numbers.find((n) => n.id === c.wa_number_id)?.label ?? '—'}</span>}</span>
                   </span>
                 </button>
               </li>
