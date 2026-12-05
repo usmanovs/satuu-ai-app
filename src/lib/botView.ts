@@ -4,8 +4,8 @@ import type { Conversation, Product, WaNumber } from './types';
 
 export type BotView = 'all' | Product;
 
-export const BOT_VIEWS: { id: BotView; label: string }[] = [
-  { id: 'all', label: 'Все' },
+/** The two choices shown on the switch. ('all' exists only internally: it is the view when the switch is hidden.) */
+export const BOT_VIEWS: { id: Exclude<BotView, 'all'>; label: string }[] = [
   { id: 'course', label: 'Курс' },
   { id: 'salesbot', label: 'Satuu AI' },
 ];
@@ -16,13 +16,12 @@ export function isBotView(v: unknown): v is BotView {
   return v === 'all' || v === 'course' || v === 'salesbot';
 }
 
-/** The remembered choice, or 'all' (today's view) when nothing is stored or storage is unavailable. */
+/** The remembered choice. Defaults to the course bot when nothing is stored, storage is unavailable, or an old "all" is stored. */
 export function readBotView(): BotView {
   try {
-    const v = localStorage.getItem(STORAGE_KEY);
-    return isBotView(v) ? v : 'all';
+    return localStorage.getItem(STORAGE_KEY) === 'salesbot' ? 'salesbot' : 'course';
   } catch {
-    return 'all';
+    return 'course';
   }
 }
 

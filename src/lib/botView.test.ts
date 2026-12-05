@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { countByBot, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
+import { BOT_VIEWS, countByBot, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
 import type { Conversation, WaNumber } from './types';
 
 const num = (id: string, product?: WaNumber['product']): WaNumber => ({
@@ -32,6 +32,13 @@ describe('bot view filter', () => {
   });
 });
 
+describe('switch options', () => {
+  test('only the two bots are offered (no "all" button)', () => {
+    expect(BOT_VIEWS.map((o) => o.id)).toEqual(['course', 'salesbot']);
+    expect(BOT_VIEWS.map((o) => o.label)).toEqual(['Курс', 'Satuu AI']);
+  });
+});
+
 describe('both bots', () => {
   test('needs a course number and a salesbot number', () => {
     expect(hasBothBots(numbers)).toBe(true);
@@ -53,18 +60,22 @@ describe('remembered choice', () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); });
 
-  test('defaults to all, round-trips, ignores junk', () => {
-    expect(readBotView()).toBe('all');
+  test('defaults to the course bot, round-trips, ignores junk and an old "all"', () => {
+    expect(readBotView()).toBe('course');
     saveBotView('salesbot');
     expect(readBotView()).toBe('salesbot');
+    saveBotView('course');
+    expect(readBotView()).toBe('course');
     store.set('botView', 'nonsense');
-    expect(readBotView()).toBe('all');
+    expect(readBotView()).toBe('course');
+    store.set('botView', 'all'); // stored by the earlier version that had an "All" button
+    expect(readBotView()).toBe('course');
     expect(isBotView('course')).toBe(true);
     expect(isBotView('x')).toBe(false);
   });
   test('works when storage is unavailable', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
-    expect(readBotView()).toBe('all');
+    expect(readBotView()).toBe('course');
     expect(() => saveBotView('course')).not.toThrow();
   });
 });
