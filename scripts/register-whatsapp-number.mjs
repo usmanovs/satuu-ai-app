@@ -14,7 +14,8 @@
 //                     --token-env NAME if yours is called something else.
 //   WA_555_PIN        the 6-digit two-step-verification PIN you choose for the number (override with --pin-env).
 // Optional (defaults are the Satuu AI number):
-//   PHONE_NUMBER_ID=1464154476788690   WABA_ID=1176806458137989   GRAPH_VERSION=v25.0
+//   PHONE_NUMBER_ID=1464154476788690   WABA_ID=1176806458137989   GRAPH_VERSION=v23.0
+// (v23.0 is the version the live n8n workflows call; override with GRAPH_VERSION if Meta asks for a newer one.)
 //
 // Expected: both POSTs answer {"success": true}. The number can only be registered once its display name
 // is approved and it is verified in WhatsApp Manager; Meta's error text is printed as-is if not.
@@ -29,7 +30,7 @@ const opt = (name, fallback) => {
 const confirm = flag('--confirm');
 const tokenEnv = opt('--token-env', 'WA_ACCESS_TOKEN');
 const pinEnv = opt('--pin-env', 'WA_555_PIN');
-const version = process.env.GRAPH_VERSION || 'v25.0';
+const version = process.env.GRAPH_VERSION || 'v23.0';
 const phoneNumberId = process.env.PHONE_NUMBER_ID || '1464154476788690';
 const wabaId = process.env.WABA_ID || '1176806458137989';
 const base = `https://graph.facebook.com/${version}`;
