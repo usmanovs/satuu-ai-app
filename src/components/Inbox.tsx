@@ -266,7 +266,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       <header className={`${selectedId ? 'hidden md:flex' : 'flex'} items-center gap-3 border-b bg-card px-4 py-2.5`}>
         <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><MessageSquareText className="size-4" /></span>
         <div className="min-w-0">
-          <h1 className="truncate text-[15px] font-bold leading-tight">Satuu AI · Входящие</h1>
+          <h1 className="truncate text-[15px] font-bold leading-tight">GetForce Courses</h1>
           <p className="truncate text-xs text-muted-foreground">{dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
         {showBotSwitch && view === 'inbox' && (
