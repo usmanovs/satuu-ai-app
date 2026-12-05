@@ -21,6 +21,7 @@ const DB_ERRORS: Record<string, [number, string]> = {
   invalid_phone_number_id: [422, 'phone_number_id должен состоять из цифр (Cloud API phone_number_id).'],
   number_in_other_business: [409, 'Этот номер уже подключён к другому бизнесу.'],
   phone_number_required: [422, 'Не указан phone_number_id.'],
+  unknown_phone_number: [422, 'Номер WhatsApp не зарегистрирован в Satuu AI: событие проигнорировано.'],
   number_exists: [409, 'Этот номер уже добавлен.'],
   invalid_outcome: [422, 'outcome должен быть won, lost или open.'],
   invalid_text: [422, 'Текст сообщения пуст или слишком длинный.'],

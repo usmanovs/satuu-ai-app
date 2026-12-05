@@ -38,6 +38,12 @@ export async function rpc<T = Record<string, unknown>>(fn: string, args: Record<
   if (error) {
     const mapped = mapDbError(error.message);
     if (mapped.status === 500) console.error(`rpc ${fn} failed:`, error.message);
+    if (error.message?.trim() === 'unknown_phone_number') {
+      // The refusing call rolled back its own transaction, so the counter is written by a separate call (best effort).
+      console.warn(`ignored event for unknown phone_number_id (rpc ${fn})`);
+      const { error: logError } = await admin().rpc('log_unknown_number', { p_business: args.p_business, p_phone: args.p_phone_number_id });
+      if (logError) console.error('log_unknown_number failed:', logError.message);
+    }
     throw mapped;
   }
   return data as T;

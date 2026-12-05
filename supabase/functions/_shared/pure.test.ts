@@ -39,6 +39,7 @@ describe('misc', () => {
     const e = mapDbError('insert or update on table "x" violates foreign key constraint');
     expect(e.status).toBe(500); expect(e.message).not.toMatch(/foreign key/);
     expect(mapDbError('window_closed').status).toBe(422);
+    expect(mapDbError('unknown_phone_number').status).toBe(422);
     expect(mapDbError('not_human_handling').status).toBe(409);
   });
   test('bearer parsing and sha256', async () => {

@@ -85,5 +85,31 @@ begin
   perform public.team_update_member(b, owner_u, m2, null, null, false);
   out := out || ('Deactivated manager no longer owns numbers: '||(select count(*) from public.wa_numbers where owner_user_id=m2)||' (want 0)');
 
+  -- unknown numbers can be switched to "ignore and log" (migration 32)
+  update public.businesses set auto_register_numbers = false where id = b;
+  begin
+    perform public.ingest_inbound_message(b,'996555000444','wamid.T6','text','hi',now(),null,true,'888888888888');
+    out := out || 'FAIL: unknown number accepted while auto-register is off'::text;
+  exception when others then
+    out := out || ('Unknown number refused when auto-register is off: '||sqlerrm||' (want unknown_phone_number)');
+  end;
+  out := out || ('Refused number was not registered: '||(select count(*) from public.wa_numbers where business_id=b and phone_number_id='888888888888')||' (want 0)');
+  perform public.log_unknown_number(b,'888888888888'); perform public.log_unknown_number(b,'888888888888');
+  out := out || ('Unknown number counted: '||(select hits from public.unknown_number_events where business_id=b and phone_number_id='888888888888')||' (want 2)');
+  update public.businesses set auto_register_numbers = true where id = b;
+
+  -- product and prompt per number
+  update public.wa_numbers set product = 'salesbot' where id = n2;
+  insert into public.wa_number_prompts (wa_number_id, business_id, prompt_text) values (n2, b, 'PROMPT-N2');
+  r := public.get_number_profile(b,'222222222222');
+  out := out || ('Profile of number 2: '||(r->>'product')||'/'||(r->>'prompt_text')||' (want salesbot/PROMPT-N2)');
+  r := public.get_number_profile(b,'111111111111');
+  out := out || ('Number 1 has no own prompt: '||coalesce(r->>'prompt_text','null')||' (want null), product '||(r->>'product')||' (want course)');
+  r := public.get_number_profile(b,'000');
+  out := out || ('Unknown number profile found: '||(r->>'found')||' (want false)');
+  perform set_config('request.jwt.claim.sub', owner_u::text, true); execute 'set local role authenticated';
+  begin perform count(*) from public.wa_number_prompts; out := out||'FAIL: prompts readable from the browser role'::text; exception when others then out := out||'Prompts not readable from the browser role: ok (want ok)'::text; end;
+  execute 'reset role';
+
   raise exception E'MULTI_NUMBER_TEST\n%', array_to_string(out, E'\n');
 end $$;
