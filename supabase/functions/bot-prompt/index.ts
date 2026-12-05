@@ -2,6 +2,12 @@
 // POST { "business_id": "<uuid>" } with `Authorization: Bearer <integration key>` (the same key the n8n function uses;
 // it maps to exactly one business, and business_id must match it). Returns { "prompt": "<text>" }, empty when nothing
 // has been saved. Kept separate from the `n8n` function so the live bot integration is not touched.
+//
+// Optional: add "phone_number_id": "<Cloud API id of the number the customer wrote to>" and the answer also carries
+//   number_found   true when that number is registered for the business
+//   product        'course' (default) or 'salesbot' (the bot that sells the Satuu AI bot itself)
+//   number_prompt  the number's own full system prompt, or null when it has none
+// A caller that does not send phone_number_id gets exactly the old answer ({ prompt }).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const reply = (body: unknown, status = 200) =>
@@ -28,5 +34,17 @@ Deno.serve(async (req) => {
 
   const { data, error: e2 } = await db.rpc('get_bot_prompt', { p_business: business });
   if (e2) { console.error('get_bot_prompt failed:', e2.message); return reply({ error: 'server_error' }, 500); }
-  return reply({ prompt: typeof data === 'string' ? data : '' });
+  const out: Record<string, unknown> = { prompt: typeof data === 'string' ? data : '' };
+
+  const rawPhone = typeof body?.phone_number_id === 'number' ? String(body.phone_number_id) : typeof body?.phone_number_id === 'string' ? body.phone_number_id.trim() : '';
+  if (rawPhone) {
+    if (!/^[0-9]{5,25}$/.test(rawPhone)) return reply({ error: 'invalid_phone_number_id' }, 422);
+    const { data: profile, error: e3 } = await db.rpc('get_number_profile', { p_business: business, p_phone: rawPhone });
+    if (e3) { console.error('get_number_profile failed:', e3.message); return reply({ error: 'server_error' }, 500); }
+    const found = profile?.found === true;
+    out.number_found = found;
+    out.product = found ? (profile.product ?? 'course') : 'course';
+    out.number_prompt = found ? (profile.prompt_text ?? null) : null;
+  }
+  return reply(out);
 });
