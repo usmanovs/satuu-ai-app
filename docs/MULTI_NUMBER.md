@@ -1,0 +1,84 @@
+# Two WhatsApp numbers: course bot and Satuu AI sales bot
+
+Status as of 2026-12-05. One business, several WhatsApp numbers. Each number has a **product**:
+
+| Number | Phone number ID | WABA | Product | Assistant |
+|---|---|---|---|---|
+| +996 700 264 555 | 1474878105703295 | 1654892402994229 | `course` | GetForce / Vibe Coding course (prompt in n8n + bot settings) |
+| +996 555 493 974 | 1464154476788690 | 1176806458137989 | `salesbot` | Satuu AI sales bot (prompt stored per number, see below) |
+
+## How it works
+
+- **Routing.** Every inbound event carries `metadata.phone_number_id`. The n8n "Flatten" node passes it on, and every Supabase call (`ingest`, `ai-permission`, `lead-context`, ...) resolves it with `_resolve_number`. A conversation is unique per (business, contact, number).
+- **Unknown numbers.** `businesses.auto_register_numbers = false`. An event for a phone number ID that is not in `wa_numbers` is refused with HTTP 422 `unknown_phone_number` and counted in `unknown_number_events` (see `log_unknown_number`). Nothing is stored and nobody is answered. To add a number, insert it on purpose (see "Adding a number").
+- **Right assistant.** n8n "Get Bot Settings" calls the `bot-prompt` Edge Function with `phone_number_id`; it returns `product` and `number_prompt`.
+  - `product = salesbot` and a stored prompt: the Sales AI Agent uses that prompt, lead scoring uses the Satuu AI bands, and the course-only extras (payment QR, story videos, ad greeting) are skipped.
+  - `product = salesbot` and **no** prompt: the "Number Ready?" gate stops the run. The chat is saved but nobody is answered (fail closed). The watchdog ignores such chats.
+  - Anything else: the unchanged course bot.
+- **Right sender.** Every outbound path (bot reply, dashboard reply, follow-ups, after-payment templates) sends from the phone number ID of the conversation's own number.
+- **Dashboard.** Header switch "Курс / Satuu AI" (remembered per browser). A ☎ number badge on each chat and a number filter appear for owners and directors when more than one number is visible. Managers only see their own chats and never see numbers.
+
+## Files in this change
+
+- `supabase/migrations/20261203000032_number_products.sql`, `...0033_watchdog_skip_unready_numbers.sql`, `...0034_backfill_conversation_phone_number_id.sql`
+- `supabase/functions/bot-prompt` (v2, returns `number_found`, `product`, `number_prompt`), `supabase/functions/n8n` + `_shared/lib.ts`, `_shared/pure.ts` (unknown-number refusal and log)
+- `supabase/provisioning/add_satuu_ai_number.sql`
+- `scripts/register-whatsapp-number.mjs` (dry run by default; never prints secrets)
+- `src/lib/botView.ts`, `src/components/BotViewSwitch.tsx`, `src/components/ConversationList.tsx`, `src/components/Inbox.tsx`
+- `n8n/workflows/1-bot-receive-and-reply.json` (this is an export, see the next section)
+
+## n8n workflows: manual update notes
+
+The only workflow that changed is **1. Bot: Receive and Reply** (id `H6gX85QJTBbVTGx0`). The JSON in `n8n/workflows/` is an export of the live version, with the regression-test key replaced by `REDACTED_TEST_KEY`. n8n does not read this repo, so a change has to be applied in n8n by hand (or by importing the JSON, then re-selecting credentials):
+
+1. n8n → Workflows → "1. Bot: Receive and Reply" → ⋯ → Import from file → this JSON (choose "import as new workflow" and compare, do not overwrite the live one blindly).
+2. Credentials are referenced by name and ID (`WhatsApp account`, `Satuu Supabase`, `OpenAI account`). Re-select them if the IDs differ.
+3. Replace `REDACTED_TEST_KEY` in the "Make Test Payload" node with the real regression-test key (the same value `7. Tests: Bot Regression` sends in `x-test-key`).
+4. Changes versus before this work:
+   - **Get Bot Settings** sends `phone_number_id`.
+   - **Number Ready?** (new IF, between "Trim Persona" and "Ad Greeting?"): stops salesbot numbers that have no prompt.
+   - **Sales AI Agent**: system message is `number_prompt` when the number is `salesbot` and has a prompt, otherwise the original course prompt, byte for byte.
+   - **Score Lead**: Satuu AI scoring prompt for `salesbot`, the original course prompt otherwise.
+   - **Ad Greeting?**, **Wants Payment QR?**, **Wants Story Video?**: also require `product !== "salesbot"`.
+   - **Make Test Payload**: optional `phone_number_id`, accepted only if it is a fake test number (`99900...`).
+5. Workflows 2, 4, 8, 10 send from the conversation's own number already; no change was needed.
+6. After importing, publish, then run the checklist below.
+
+Rollback: n8n → the workflow → Version history → restore `b76ff04b-befb-4573-ad18-7ba5d80245d1` (before the persona switch) or `e8f86b5b...` (before the gate), then publish.
+
+## Adding a number
+
+1. Add the number in WhatsApp Manager and make sure it shows Connected.
+2. Insert it on purpose: copy `supabase/provisioning/add_satuu_ai_number.sql` and change the IDs, label and `product`.
+3. For a `salesbot` number, store its prompt (table `wa_number_prompts`) only after the owner has approved the text. Until then the number stays silent.
+4. Subscribe the app to the number's WABA (`POST /{waba_id}/subscribed_apps`).
+5. Run the checklist.
+
+## Meta side, for +996 555 493 974
+
+- Payment method added on the WABA; account `APPROVED`, business verified, no limits.
+- Number: `CONNECTED`, `LIVE`, `CLOUD_API`, code `VERIFIED`; display name "Satuu AI" **in review**.
+- Open problem on 2026-12-05: inbound messages to the number show a single tick and no webhook arrives, and `POST /{phone_number_id}/register` returns `(#10) Application does not have permission` for every token tried. Escalate to Meta Direct Support with the IDs above.
+- A utility test template `connection_test` (en_US) was created on the WABA to test sending once the number works.
+- The temporary n8n credential `WhatsApp Satuu TEMP` holds a one-off system-user token: delete it when no longer needed.
+
+## Test checklist
+
+Course number (+996 700 264 555):
+- [ ] Send "Привет" from a personal phone: the AI answers in the course style within about a minute.
+- [ ] The chat shows in the dashboard under "Курс" with the course number badge.
+- [ ] Ask for a price: the answer has course prices; "[[PAY_QR]]"-type replies still send the QR where they did before.
+- [ ] Take over the chat in the dashboard, send a reply: it arrives from the 700 number. Press «Вернуть AI»: the AI answers again.
+- [ ] Ask for a person: the AI stops and the chat is flagged.
+
+Satuu AI number (+996 555 493 974), once Meta delivers:
+- [ ] Send "Привет" from a personal phone. With **no** stored prompt: no reply, chat is saved, no "bot did not answer" alert. With the approved prompt: a Satuu AI answer, never the course.
+- [ ] The chat shows under "Satuu AI" with the Satuu AI number badge; it does not appear under "Курс".
+- [ ] Take over, reply from the dashboard: it arrives from the 555 number. «Вернуть AI» works.
+- [ ] Ask for a person / "I want to start": `[[NEED_MANAGER]]` flags the chat and the AI stops.
+- [ ] The lead score (hot/warm/cold) appears and follows the Satuu AI bands.
+
+Both:
+- [ ] The "Все номера" filter lists both numbers when both have chats; switching Курс / Satuu AI resets it.
+- [ ] A webhook from a made-up phone number ID returns 422, creates no chat and no reply, and increments `unknown_number_events`.
+- [ ] Both numbers keep working at the same time; one customer can chat with both numbers as two separate chats.
