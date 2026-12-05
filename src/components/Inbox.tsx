@@ -7,6 +7,8 @@ import { ConversationList, type Filter } from '@/components/ConversationList';
 import { AnalyticsPanel } from '@/components/AnalyticsPanel';
 import { TeamPanel } from '@/components/TeamPanel';
 import { BotSettingsPanel } from '@/components/BotSettingsPanel';
+import { BotViewSwitch } from '@/components/BotViewSwitch';
+import { countByBot, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
 import { displayName, formatAgo, hotWaitingMin, isHotAlert, isUnread, needsManager } from '@/lib/format';
 import type { BotAlert, Conversation, InboxBackend, IntegrationStatus, Me, Member, Message, Outcome, PurchasedOption, SendInput, SendResult, WaNumber } from '@/lib/types';
 
@@ -156,6 +158,19 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
 
   const selected = useMemo(() => convs?.find((c) => c.id === selectedId) ?? null, [convs, selectedId]);
 
+  // Which bot's chats to show: the course bot or the bot that sells the Satuu AI bot. The product belongs to the number.
+  // Only owner/director see the switch (a manager cannot read numbers they do not own), and only when both bots exist.
+  const [botView, setBotViewState] = useState<BotView>(readBotView);
+  const showBotSwitch = me !== null && me.role !== 'manager' && hasBothBots(numbers);
+  const activeBotView: BotView = showBotSwitch ? botView : 'all';
+  const setBotView = useCallback((next: BotView) => {
+    setBotViewState(next);
+    saveBotView(next);
+    setSelectedId(null); // the open chat may belong to the other bot
+  }, []);
+  const viewConvs = useMemo(() => (convs === null ? null : filterByBot(convs, numbers, activeBotView)), [convs, numbers, activeBotView]);
+  const botCounts = useMemo(() => countByBot(convs ?? [], numbers), [convs, numbers]);
+
   // opening a chat loads history and marks it read. Reading never changes the AI state.
   useEffect(() => {
     setMessages(null);
@@ -204,9 +219,10 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
     return r;
   }
 
-  const unreadCount = (convs ?? []).filter(isUnread).length;
-  const hotCount = (convs ?? []).filter(isHotAlert).length;
-  const waitingCount = (convs ?? []).filter((c) => hotWaitingMin(c, now) !== null).length;
+  // header counters follow the chosen bot; the new-hot-lead notification below still watches every chat
+  const unreadCount = (viewConvs ?? []).filter(isUnread).length;
+  const hotCount = (viewConvs ?? []).filter(isHotAlert).length;
+  const waitingCount = (viewConvs ?? []).filter((c) => hotWaitingMin(c, now) !== null).length;
   const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'none'>(typeof Notification === 'undefined' ? 'none' : Notification.permission);
   const seenHot = useRef<Set<string> | null>(null);
   // a new hot lead appears: show a browser notification (only after the first load, and only if allowed)
@@ -222,7 +238,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       }
     }
   }, [convs]);
-  const managerCount = (convs ?? []).filter(needsManager).length;
+  const managerCount = (viewConvs ?? []).filter(needsManager).length;
   const [alertsOpen, setAlertsOpen] = useState(false);
 
   return (
@@ -253,6 +269,9 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           <h1 className="truncate text-[15px] font-bold leading-tight">Satuu AI · Входящие</h1>
           <p className="truncate text-xs text-muted-foreground">{dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
+        {showBotSwitch && view === 'inbox' && (
+          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:inline-flex" />
+        )}
         <div className="ml-auto flex items-center gap-2">
           {managerCount > 0 && (
             <button
@@ -316,6 +335,11 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           {onSignOut && <Button variant="ghost" size="sm" onClick={onSignOut}><LogOut />Выйти</Button>}
         </div>
       </header>
+      {showBotSwitch && view === 'inbox' && !selectedId && (
+        <div className="flex justify-center border-b bg-card px-4 py-1.5 md:hidden">
+          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="inline-flex" />
+        </div>
+      )}
 
       {view === 'bot' && me && me.role !== 'manager' ? (
         <main className="min-h-0 flex-1">
@@ -333,7 +357,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       <main className="min-h-0 flex-1 md:grid md:grid-cols-[minmax(320px,380px)_1fr]">
         <div className={`${selectedId ? 'hidden md:block' : 'block'} h-full min-h-0`}>
           <ConversationList
-            conversations={convs} loadError={loadError} selectedId={selectedId} onSelect={setSelectedId}
+            conversations={viewConvs} loadError={loadError} selectedId={selectedId} onSelect={setSelectedId}
             filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} now={now}
             sortByLead={sortByLead} onSortByLead={setSortByLead}
             members={members} numbers={numbers} canFilterByAssignee={me !== null && me.role !== 'manager'} assignee={assignee} onAssignee={setAssignee}

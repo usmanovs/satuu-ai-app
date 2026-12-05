@@ -1,0 +1,70 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { countByBot, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
+import type { Conversation, WaNumber } from './types';
+
+const num = (id: string, product?: WaNumber['product']): WaNumber => ({
+  id, phone_number_id: id, display_phone: null, label: id, owner_user_id: null,
+  assistant_name: null, assistant_profile: null, active: true, ...(product ? { product } : {}),
+});
+const chat = (id: string, wa_number_id: string) => ({ id, wa_number_id }) as Conversation;
+
+const numbers = [num('n-course', 'course'), num('n-old'), num('n-bot', 'salesbot')]; // n-old: row without a product
+const chats = [chat('a', 'n-course'), chat('b', 'n-old'), chat('c', 'n-bot'), chat('d', 'n-hidden')];
+
+describe('bot view filter', () => {
+  test('all shows everything', () => {
+    expect(filterByBot(chats, numbers, 'all').map((c) => c.id)).toEqual(['a', 'b', 'c', 'd']);
+  });
+  test('course view: course numbers, numbers without a product, and chats on unknown numbers', () => {
+    expect(filterByBot(chats, numbers, 'course').map((c) => c.id)).toEqual(['a', 'b', 'd']);
+  });
+  test('Satuu AI view: only the salesbot number, plus chats on unknown numbers', () => {
+    expect(filterByBot(chats, numbers, 'salesbot').map((c) => c.id)).toEqual(['c', 'd']);
+  });
+  test('a chat is never lost: every chat appears in at least one view', () => {
+    for (const c of chats) {
+      const seen = (['course', 'salesbot'] as const).some((v) => filterByBot(chats, numbers, v).some((x) => x.id === c.id));
+      expect(seen).toBe(true);
+    }
+  });
+  test('counts match the filter', () => {
+    expect(countByBot(chats, numbers)).toEqual({ all: 4, course: 3, salesbot: 2 });
+  });
+});
+
+describe('both bots', () => {
+  test('needs a course number and a salesbot number', () => {
+    expect(hasBothBots(numbers)).toBe(true);
+    expect(hasBothBots([num('x', 'course'), num('y')])).toBe(false);
+    expect(hasBothBots([num('x', 'salesbot')])).toBe(false);
+    expect(hasBothBots([])).toBe(false);
+  });
+});
+
+describe('remembered choice', () => {
+  // the test environment is Node, which has no localStorage: a minimal in-memory stand-in
+  let store: Map<string, string>;
+  beforeEach(() => {
+    store = new Map();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+    });
+  });
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  test('defaults to all, round-trips, ignores junk', () => {
+    expect(readBotView()).toBe('all');
+    saveBotView('salesbot');
+    expect(readBotView()).toBe('salesbot');
+    store.set('botView', 'nonsense');
+    expect(readBotView()).toBe('all');
+    expect(isBotView('course')).toBe(true);
+    expect(isBotView('x')).toBe(false);
+  });
+  test('works when storage is unavailable', () => {
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
+    expect(readBotView()).toBe('all');
+    expect(() => saveBotView('course')).not.toThrow();
+  });
+});

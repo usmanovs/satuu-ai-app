@@ -1,0 +1,64 @@
+// "Which bot am I looking at": the course sales bot or the bot that sells the Satuu AI bot itself.
+// The product belongs to a WhatsApp number (wa_numbers.product), so a chat's bot is the product of its number.
+import type { Conversation, Product, WaNumber } from './types';
+
+export type BotView = 'all' | Product;
+
+export const BOT_VIEWS: { id: BotView; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  { id: 'course', label: 'Курс' },
+  { id: 'salesbot', label: 'Satuu AI' },
+];
+
+const STORAGE_KEY = 'botView';
+
+export function isBotView(v: unknown): v is BotView {
+  return v === 'all' || v === 'course' || v === 'salesbot';
+}
+
+/** The remembered choice, or 'all' (today's view) when nothing is stored or storage is unavailable. */
+export function readBotView(): BotView {
+  try {
+    const v = localStorage.getItem(STORAGE_KEY);
+    return isBotView(v) ? v : 'all';
+  } catch {
+    return 'all';
+  }
+}
+
+export function saveBotView(view: BotView): void {
+  try { localStorage.setItem(STORAGE_KEY, view); } catch { /* private mode: the choice just is not remembered */ }
+}
+
+/** Product of every number the user can see. A number missing from the map is unknown (for example a manager's). */
+function productMap(numbers: WaNumber[]): Map<string, Product> {
+  return new Map(numbers.map((n) => [n.id, n.product ?? 'course'] as const));
+}
+
+/** The switch only makes sense when the business really has both bots. */
+export function hasBothBots(numbers: WaNumber[]): boolean {
+  const products = new Set(numbers.map((n) => n.product ?? 'course'));
+  return products.has('course') && products.has('salesbot');
+}
+
+/**
+ * Chats shown for a view. A chat whose number is unknown to this user is kept in every view,
+ * so a chat can never disappear just because its number is not visible.
+ */
+export function filterByBot(convs: Conversation[], numbers: WaNumber[], view: BotView): Conversation[] {
+  if (view === 'all') return convs;
+  const products = productMap(numbers);
+  return convs.filter((c) => {
+    const p = products.get(c.wa_number_id);
+    return p === undefined || p === view;
+  });
+}
+
+/** How many chats each option would show, for the labels on the switch. */
+export function countByBot(convs: Conversation[], numbers: WaNumber[]): Record<BotView, number> {
+  return {
+    all: convs.length,
+    course: filterByBot(convs, numbers, 'course').length,
+    salesbot: filterByBot(convs, numbers, 'salesbot').length,
+  };
+}

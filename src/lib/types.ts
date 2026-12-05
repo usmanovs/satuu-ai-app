@@ -18,9 +18,13 @@ export interface TeamStats {
   role: Role; since: string; managers: ManagerStats[];
   summary: { total: number; ai_active: number; human_requested: number; human_handling: number; unassigned: number; hot_open: number; won: number; lost: number };
 }
+/** Which product the AI on a number sells: the course, or the Satuu AI bot itself. */
+export type Product = 'course' | 'salesbot';
 export interface WaNumber {
   id: string; phone_number_id: string; display_phone: string | null; label: string;
   owner_user_id: string | null; assistant_name: string | null; assistant_profile: string | null; active: boolean;
+  /** Missing on rows read before migration 32: treated as 'course'. */
+  product?: Product;
 }
 export type NumberPatch = Partial<{
   label: string; display_phone: string; owner_user_id: string | null; active: boolean; assistant_name: string; assistant_profile: string;
