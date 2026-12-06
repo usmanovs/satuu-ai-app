@@ -63,9 +63,10 @@ interface Props {
 }
 
 export function ConversationList({ conversations, loadError, selectedId, onSelect, filter, onFilter, query, onQuery, now, sortByLead, onSortByLead, members, numbers, canFilterByAssignee, assignee, numberFilter, onNumberFilter }: Props) {
-  // Several numbers: every chat shows which number it is on, and the list can be filtered by number.
-  const showNumbers = canFilterByAssignee && numbers.length > 1;
   const all = conversations ?? [];
+  // The number badge and the number filter only appear when the list shown really mixes several numbers.
+  // In the Satuu AI view everything comes from one number, so naming it on every chat would be noise.
+  const showNumbers = canFilterByAssignee && new Set(all.map((c) => c.wa_number_id)).size > 1;
   const q = query.trim().toLowerCase();
   const filtered = all.filter((c) => {
     if (filter === 'needs_manager' ? !needsManager(c) : filter === 'no_outcome' ? !needsOutcome(c, now) : filter !== 'all' && c.state !== filter) return false;
