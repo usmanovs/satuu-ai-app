@@ -80,7 +80,13 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
         break;
       case 'failed':
         setAttempt(null);
-        setNotice({ tone: 'error', text: `Не отправлено: ${r.error}. Сообщение сохранено в истории как неотправленное; текст оставлен в поле.` });
+        // HTTP 409 from n8n = the chat was no longer in manager mode when n8n checked (for example it was returned to the AI a moment after sending).
+        setNotice({
+          tone: 'error',
+          text: /HTTP 409/.test(r.error)
+            ? 'Не отправлено: диалог уже не в режиме «Менеджер» (его вернули к AI). Нажмите «Взять диалог» и отправьте ещё раз. Текст оставлен в поле.'
+            : `Не отправлено: ${r.error}. Сообщение сохранено в истории как неотправленное; текст оставлен в поле.`,
+        });
         break;
       case 'rejected':
         setAttempt(null); setNotice({ tone: 'error', text: r.error }); break;
