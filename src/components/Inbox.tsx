@@ -269,7 +269,8 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       )}
       <header className={`${selectedId ? 'hidden md:flex' : 'flex'} items-center gap-3 border-b bg-card px-4 py-2.5`}>
         <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><MessageSquareText className="size-4" /></span>
-        <div key={showSatuu ? 'satuu' : 'course'} className="bot-swap min-w-0">
+        {/* Fixed width on wide screens, so the bot switch next to it does not move when the subtitle changes length. */}
+        <div key={showSatuu ? 'satuu' : 'course'} className={`bot-swap min-w-0 ${showBotSwitch && view === 'inbox' ? 'md:w-64 md:shrink-0 lg:w-[22rem]' : ''}`}>
           <h1 className="truncate text-[15px] font-bold leading-tight">{showSatuu ? 'Satuu AI' : 'GetForce Courses'}</h1>
           <p className="truncate text-xs text-muted-foreground">{showSatuu ? 'AI-ассистент в WhatsApp для бизнеса' : dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
