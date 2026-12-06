@@ -54,6 +54,16 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
   }
   const endRef = useRef<HTMLDivElement>(null);
 
+  // «Вернуть AI» hands the chat back to the bot, so one stray tap (a double tap on Send, a shifting layout on a phone)
+  // must not do it: it needs a second tap within a few seconds, and it is off while a message is being sent.
+  const [confirmResume, setConfirmResume] = useState(false);
+  useEffect(() => {
+    if (!confirmResume) return;
+    const t = window.setTimeout(() => setConfirmResume(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [confirmResume]);
+  useEffect(() => { setConfirmResume(false); }, [conv.id]);
+
   useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }); }, [messages?.length, conv.id, sending]);
 
   const phoneDigits = conv.contacts.wa_id.replace(/\D/g, '');
@@ -129,9 +139,14 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
             <Phone className="size-4" /><span className="hidden sm:inline">Позвонить в WhatsApp</span>
           </a>
           {conv.state !== 'ai_active' && (
-            <Button variant={handling ? 'default' : 'outline'} size="sm" className="h-10 sm:h-8" onClick={onResume} disabled={!!pendingAction}>
+            <Button
+              variant={confirmResume ? 'destructive' : handling ? 'default' : 'outline'} size="sm" className="h-10 sm:h-8"
+              onClick={() => { if (!confirmResume) { setConfirmResume(true); return; } setConfirmResume(false); onResume(); }}
+              disabled={!!pendingAction || !!sending}
+              title={sending ? 'Дождитесь отправки сообщения' : 'Передать диалог обратно AI'}
+            >
               {pendingAction === 'resume' ? <Loader2 className="animate-spin" /> : <Bot />}
-              <span>{pendingAction === 'resume' ? 'Подтверждаем…' : 'Вернуть AI'}</span>
+              <span>{pendingAction === 'resume' ? 'Подтверждаем…' : confirmResume ? 'Точно вернуть AI?' : 'Вернуть AI'}</span>
             </Button>
           )}
           {!handling && (
