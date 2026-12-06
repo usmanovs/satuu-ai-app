@@ -269,7 +269,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       )}
       <header className={`${selectedId ? 'hidden md:flex' : 'flex'} items-center gap-3 border-b bg-card px-4 py-2.5`}>
         <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><MessageSquareText className="size-4" /></span>
-        <div className="min-w-0">
+        <div key={showSatuu ? 'satuu' : 'course'} className="bot-swap min-w-0">
           <h1 className="truncate text-[15px] font-bold leading-tight">{showSatuu ? 'Satuu AI' : 'GetForce Courses'}</h1>
           <p className="truncate text-xs text-muted-foreground">{showSatuu ? 'AI-ассистент в WhatsApp для бизнеса' : dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
@@ -359,7 +359,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
         </main>
       ) : (
       <main className="min-h-0 flex-1 md:grid md:grid-cols-[minmax(320px,380px)_1fr]">
-        <div className={`${selectedId ? 'hidden md:block' : 'block'} h-full min-h-0`}>
+        <div key={activeBotView} className={`${selectedId ? 'hidden md:block' : 'block'} bot-swap h-full min-h-0`}>
           <ConversationList
             conversations={viewConvs} loadError={loadError} selectedId={selectedId} onSelect={setSelectedId}
             filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} now={now}

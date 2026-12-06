@@ -72,6 +72,11 @@ button:disabled { cursor: not-allowed; }
 .pop { animation: pop .25s ease both; }
 @media (prefers-reduced-motion: reduce) { .pop { animation: none; } }
 
+/* Switching between the two bots: the list and the title fade in instead of jumping */
+@keyframes bot-swap { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.bot-swap { animation: bot-swap .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .bot-swap { animation: none; } }
+
 /* Loading skeleton */
 @keyframes skeleton { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .skeleton { display: block; background: var(--muted); animation: skeleton 1.4s ease-in-out infinite; }
