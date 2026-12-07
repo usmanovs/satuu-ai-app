@@ -149,7 +149,7 @@
 
   <footer>
     <span id="updated">Обновляется автоматически.</span>
-    <span>Тестовый номер: данные из демо-чатов. Номера гостей скрыты.</span>
+    <span>Тестовый номер: данные из демо-чатов. Номера гостей скрыты. · <a href="#" id="logout" style="color:inherit">Выйти</a></span>
   </footer>
 </div>
 
@@ -160,9 +160,12 @@
   var app = document.getElementById('app');
   var days = 30, timer = null;
 
-  // The secret lives in the part of the link after "#", which browsers never send to servers.
-  var key = (location.hash.replace(/^#(k=)?/, '').toLowerCase().match(/^[0-9a-f]{8,64}$/) || [])[0] || '';
-  if (key) { try { sessionStorage.setItem('jk', key); } catch (e) {} } else { try { key = sessionStorage.getItem('jk') || ''; } catch (e) {} }
+  // The access code comes from the link (after "#") or from what the person typed before; it is remembered on this device.
+  function readCode(v) { v = String(v || '').trim().toLowerCase().replace(/^#?(k=)?/, ''); return /^[0-9a-f]{8,64}$/.test(v) ? v : ''; }
+  var key = readCode(location.hash);
+  if (key) { try { localStorage.setItem('jk', key); } catch (e) {} }
+  else { try { key = readCode(localStorage.getItem('jk')) || readCode(sessionStorage.getItem('jk')); } catch (e) {} }
+  function forgetCode() { key = ''; try { localStorage.removeItem('jk'); sessionStorage.removeItem('jk'); } catch (e) {} }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return Number(n || 0).toLocaleString('ru-RU'); }
@@ -266,7 +269,7 @@
       .then(function (res) { return res.json().then(function (j) { return { status: res.status, body: j }; }); });
   }
   function handleError(r) {
-    if (r.status === 401) { clearInterval(timer); fail('Ссылка недействительна', 'Попросите отправить новую ссылку.'); return true; }
+    if (r.status === 401) { forgetCode(); showLogin('Код недействителен. Проверьте код или попросите новый.'); return true; }
     if (r.status !== 200) { fail('Не удалось загрузить данные', 'Попробуйте обновить страницу через минуту.'); return true; }
     return false;
   }
@@ -372,10 +375,31 @@
       .catch(function () { fail('Нет соединения', 'Проверьте интернет и обновите страницу.'); });
   }
 
+  function showLogin(msg) {
+    app.innerHTML = '<div class="state"><h2>Введите код доступа</h2><p>Код вам отправили вместе со ссылкой. Его нужно ввести один раз, браузер запомнит.</p>'
+      + '<form id="login" style="margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
+      + '<input id="code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код доступа" aria-label="Код доступа" style="background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:inherit;font-size:16px;min-width:210px;letter-spacing:.06em">'
+      + '<button type="submit" class="chip" style="background:var(--gold);color:#2a2318;border-color:var(--gold);font-weight:650;font-size:15px;padding:10px 20px">Войти</button></form>'
+      + '<p id="loginmsg" role="alert" style="color:var(--warn);min-height:22px;margin-top:12px">' + esc(msg || '') + '</p></div>';
+    document.getElementById('login').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = readCode(document.getElementById('code').value);
+      var m = document.getElementById('loginmsg');
+      if (!c) { m.textContent = 'Код состоит из цифр и букв a–f. Проверьте и попробуйте ещё раз.'; return; }
+      m.textContent = 'Проверяем…';
+      key = c;
+      call({ action: 'overview', days: 7 }).then(function (r) {
+        if (r.status === 200) { try { localStorage.setItem('jk', c); } catch (x) {} load(); }
+        else { forgetCode(); m.textContent = 'Код не подошёл. Проверьте и попробуйте ещё раз.'; }
+      }).catch(function () { m.textContent = 'Нет соединения. Попробуйте ещё раз.'; });
+    });
+    var f = document.getElementById('code'); if (f) f.focus();
+  }
+
   // ---------- shell ----------
   var view = 'chats';
   function load() {
-    if (!key) { fail('Нужна ссылка доступа', 'Откройте страницу по персональной ссылке, которую вам отправили.'); return; }
+    if (!key) { showLogin(''); return; }
     if (view === 'overview') loadOverview(); else loadChats();
   }
   function setView(v) {
@@ -393,6 +417,8 @@
       load();
     });
   });
+  window.addEventListener('hashchange', function () { var c = readCode(location.hash); if (c) { key = c; try { localStorage.setItem('jk', c); } catch (e) {} load(); } });
+  document.getElementById('logout').addEventListener('click', function (e) { e.preventDefault(); forgetCode(); history.replaceState(null, '', location.pathname); showLogin(''); });
   load();
   timer = setInterval(load, 60000);
 })();

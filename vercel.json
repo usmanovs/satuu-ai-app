@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/jannat",
+      "destination": "/jannat.html"
+    },
+    {
       "source": "/j",
       "destination": "/jannat.html"
     },
