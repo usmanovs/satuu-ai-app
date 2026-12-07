@@ -8,7 +8,7 @@ import { AnalyticsPanel } from '@/components/AnalyticsPanel';
 import { TeamPanel } from '@/components/TeamPanel';
 import { BotSettingsPanel } from '@/components/BotSettingsPanel';
 import { BotViewSwitch } from '@/components/BotViewSwitch';
-import { countByBot, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
+import { countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
 import { displayName, formatAgo, hotWaitingMin, isHotAlert, isUnread, needsManager } from '@/lib/format';
 import type { BotAlert, Conversation, InboxBackend, IntegrationStatus, Me, Member, Message, Outcome, PurchasedOption, SendInput, SendResult, WaNumber } from '@/lib/types';
 
@@ -65,7 +65,7 @@ function viewFromPath(): View {
 export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
   const now = useNow(15_000);
   const [theme, toggleTheme] = useTheme();
-  const [convs, setConvs] = useState<Conversation[] | null>(null);
+  const [allConvs, setConvs] = useState<Conversation[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[] | null>(null);
@@ -87,6 +87,8 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
   const [me, setMe] = useState<Me | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [numbers, setNumbers] = useState<WaNumber[]>([]);
+  // this inbox is Satuu AI only: chats of the Jannat hotel number live on its own dashboard
+  const convs = useMemo(() => (allConvs === null ? null : excludeOtherWorkspaces(allConvs, numbers)), [allConvs, numbers]);
   const [assignee, setAssignee] = useState('all');
   const [numberFilter, setNumberFilter] = useState('all'); // 'all' | wa_number id (owner/director, several numbers)
   const [outcomeBusy, setOutcomeBusy] = useState<string | null>(null);

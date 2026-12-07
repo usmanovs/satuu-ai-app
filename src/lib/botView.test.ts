@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { BOT_VIEWS, countByBot, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
+import { BOT_VIEWS, countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
 import type { Conversation, WaNumber } from './types';
 
 const num = (id: string, product?: WaNumber['product']): WaNumber => ({
@@ -77,5 +77,17 @@ describe('remembered choice', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
     expect(readBotView()).toBe('course');
     expect(() => saveBotView('course')).not.toThrow();
+  });
+});
+
+describe('workspaces', () => {
+  const nums = [num('n-bot', 'salesbot'), { ...num('n-hotel', 'salesbot'), workspace: 'jannat' as const }];
+  const conv = (id: string, n: string) => ({ id, wa_number_id: n } as never);
+  test('chats of the Jannat number never show in this inbox', () => {
+    const out = excludeOtherWorkspaces([conv('a', 'n-bot'), conv('b', 'n-hotel')], nums);
+    expect(out.map((c: { id: string }) => c.id)).toEqual(['a']);
+  });
+  test('without a workspace column nothing is hidden', () => {
+    expect(excludeOtherWorkspaces([conv('a', 'n-bot')], [num('n-bot', 'salesbot')]).length).toBe(1);
   });
 });

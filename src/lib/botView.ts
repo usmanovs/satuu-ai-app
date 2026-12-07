@@ -36,7 +36,7 @@ function productMap(numbers: WaNumber[]): Map<string, Product> {
 
 /** The switch only makes sense when the business really has both bots. */
 export function hasBothBots(numbers: WaNumber[]): boolean {
-  const products = new Set(numbers.map((n) => n.product ?? 'course'));
+  const products = new Set(numbers.filter((n) => !n.workspace || n.workspace === 'satuu').map((n) => n.product ?? 'course'));
   return products.has('course') && products.has('salesbot');
 }
 
@@ -60,4 +60,10 @@ export function countByBot(convs: Conversation[], numbers: WaNumber[]): Record<B
     course: filterByBot(convs, numbers, 'course').length,
     salesbot: filterByBot(convs, numbers, 'salesbot').length,
   };
+}
+
+/** Chats of numbers that belong to another dashboard (the Jannat hotel demo) never appear in this inbox. */
+export function excludeOtherWorkspaces(convs: Conversation[], numbers: WaNumber[]): Conversation[] {
+  const hidden = new Set(numbers.filter((n) => n.workspace && n.workspace !== 'satuu').map((n) => n.id));
+  return hidden.size === 0 ? convs : convs.filter((c) => !hidden.has(c.wa_number_id));
 }
