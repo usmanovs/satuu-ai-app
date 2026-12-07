@@ -149,7 +149,7 @@
 
   <footer>
     <span id="updated">Обновляется автоматически.</span>
-    <span>Тестовый номер: данные из демо-чатов. Номера гостей скрыты. · <a href="#" id="logout" style="color:inherit">Выйти</a></span>
+    <span>Тестовый номер: данные из демо-чатов. Номера гостей скрыты. Код доступа добавим, когда начнём работать с реальными данными.<a href="#" id="logout" style="color:inherit;display:none"> · Выйти</a></span>
   </footer>
 </div>
 
@@ -165,6 +165,10 @@
   var key = readCode(location.hash);
   if (key) { try { localStorage.setItem('jk', key); } catch (e) {} }
   else { try { key = readCode(localStorage.getItem('jk')) || readCode(sessionStorage.getItem('jk')); } catch (e) {} }
+  // DEMO MODE: while the number only carries test chats, the page opens without a code, using this built-in demo key.
+  // Before real guests write: set DEMO_KEY to '' and revoke the demo key in the database; the sign-in form takes over.
+  var DEMO_KEY = 'd5144e2794d54aa2';
+  if (!key && DEMO_KEY) key = DEMO_KEY;
   function forgetCode() { key = ''; try { localStorage.removeItem('jk'); sessionStorage.removeItem('jk'); } catch (e) {} }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -269,7 +273,7 @@
       .then(function (res) { return res.json().then(function (j) { return { status: res.status, body: j }; }); });
   }
   function handleError(r) {
-    if (r.status === 401) { forgetCode(); showLogin('Код недействителен. Проверьте код или попросите новый.'); return true; }
+    if (r.status === 401) { forgetCode(); DEMO_KEY = ''; showLogin('Код недействителен. Проверьте код или попросите новый.'); return true; }
     if (r.status !== 200) { fail('Не удалось загрузить данные', 'Попробуйте обновить страницу через минуту.'); return true; }
     return false;
   }
@@ -418,7 +422,7 @@
     });
   });
   window.addEventListener('hashchange', function () { var c = readCode(location.hash); if (c) { key = c; try { localStorage.setItem('jk', c); } catch (e) {} load(); } });
-  document.getElementById('logout').addEventListener('click', function (e) { e.preventDefault(); forgetCode(); history.replaceState(null, '', location.pathname); showLogin(''); });
+  var lo = document.getElementById('logout'); if (key && key !== DEMO_KEY) lo.style.display = ''; lo.addEventListener('click', function (e) { e.preventDefault(); forgetCode(); DEMO_KEY = ''; history.replaceState(null, '', location.pathname); showLogin(''); });
   load();
   timer = setInterval(load, 60000);
 })();
