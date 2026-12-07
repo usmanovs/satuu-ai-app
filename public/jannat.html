@@ -6,6 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1d1b18">
+<meta name="description" content="AI-ассистент отеля в WhatsApp: диалоги с гостями, вопросы и заявки для ресепшна. Демо-версия.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Жаннат Резорт Кой-Таш">
+<meta property="og:title" content="Жаннат Резорт Кой-Таш — AI-ассистент отеля">
+<meta property="og:description" content="Диалоги с гостями в WhatsApp, вопросы, заявки для ресепшна. Демо-версия.">
+<meta property="og:image" content="https://satuu-inbox.vercel.app/jannat-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://satuu-inbox.vercel.app/jannat">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
 <title>Жаннат Резорт Кой-Таш — панель управления</title>
 <link rel="icon" type="image/png" href="jannat-mark.png">
 <style>
@@ -123,6 +134,17 @@
     .items { max-height: 68vh; }
     .msgs { max-height: 62vh; }
   }
+
+  .act { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 13.5px; padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+  .act.pri { background: var(--gold); border-color: var(--gold); color: #2a2318; font-weight: 650; }
+  .act.warn { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .act:disabled { opacity: .55; cursor: default; }
+  .act:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .composer { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--line); align-items: flex-end; }
+  .composer textarea { flex: 1; min-height: 44px; max-height: 140px; resize: vertical; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 15px; }
+  .composer textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+  .cmsg { padding: 0 14px 10px; min-height: 18px; font-size: 12.5px; color: var(--warn); }
+  .b.r .st { font-size: 11px; margin-left: 6px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -149,7 +171,7 @@
 
   <footer>
     <span id="updated">Обновляется автоматически.</span>
-    <span>Тестовый номер: данные из демо-чатов. Номера гостей скрыты. Код доступа добавим, когда начнём работать с реальными данными.<a href="#" id="logout" style="color:inherit;display:none"> · Выйти</a></span>
+    <span>Тестовый режим: ответы гостям можно отправлять отсюда. Номера скроем и код доступа добавим, когда начнём работать с реальными данными.<a href="#" id="logout" style="color:inherit;display:none"> · Выйти</a></span>
   </footer>
 </div>
 
@@ -170,6 +192,36 @@
   var DEMO_KEY = 'd5144e2794d54aa2';
   if (!key && DEMO_KEY) key = DEMO_KEY;
   function forgetCode() { key = ''; try { localStorage.removeItem('jk'); sessionStorage.removeItem('jk'); } catch (e) {} }
+
+
+  // ---------- phone numbers: format + country flag ----------
+  var DIAL = {'1':'US','7':'RU','20':'EG','27':'ZA','30':'GR','31':'NL','32':'BE','33':'FR','34':'ES','36':'HU','39':'IT','40':'RO','41':'CH','43':'AT','44':'GB','45':'DK','46':'SE','47':'NO','48':'PL','49':'DE','51':'PE','52':'MX','54':'AR','55':'BR','56':'CL','57':'CO','60':'MY','61':'AU','62':'ID','63':'PH','64':'NZ','65':'SG','66':'TH','81':'JP','82':'KR','84':'VN','86':'CN','90':'TR','91':'IN','92':'PK','98':'IR','212':'MA','213':'DZ','216':'TN','234':'NG','254':'KE','351':'PT','353':'IE','358':'FI','359':'BG','370':'LT','371':'LV','372':'EE','373':'MD','374':'AM','375':'BY','380':'UA','381':'RS','385':'HR','420':'CZ','421':'SK','852':'HK','880':'BD','886':'TW','961':'LB','962':'JO','964':'IQ','965':'KW','966':'SA','968':'OM','971':'AE','972':'IL','973':'BH','974':'QA','976':'MN','977':'NP','992':'TJ','993':'TM','994':'AZ','995':'GE','996':'KG','998':'UZ'};
+  function flagOf(d) {
+    d = String(d || '').replace(/\D/g, '');
+    if (/^7[67]/.test(d)) return flagEmoji('KZ');
+    for (var n = 3; n >= 1; n--) { var cc = DIAL[d.slice(0, n)]; if (cc) return flagEmoji(cc); }
+    return '';
+  }
+  function flagEmoji(cc) { return String.fromCodePoint.apply(null, cc.split('').map(function (c) { return 0x1f1e6 + c.charCodeAt(0) - 65; })); }
+  // "+15712493974" -> "+1 (571) 249-3974"; "+996555306040" -> "+996 555 306 040"; masked values are left as they are
+  function prettyPhone(v) {
+    var raw = String(v || '');
+    if (!/^\+\d{6,}$/.test(raw)) return raw;
+    var d = raw.slice(1), m;
+    if ((m = d.match(/^1(\d{3})(\d{3})(\d{4})$/))) return '+1 (' + m[1] + ') ' + m[2] + '-' + m[3];
+    if ((m = d.match(/^7(\d{3})(\d{3})(\d{2})(\d{2})$/))) return '+7 (' + m[1] + ') ' + m[2] + '-' + m[3] + '-' + m[4];
+    if ((m = d.match(/^(996)(\d{3})(\d{3})(\d{3})$/))) return '+996 ' + m[2] + ' ' + m[3] + ' ' + m[4];
+    if ((m = d.match(/^(998)(\d{2})(\d{3})(\d{2})(\d{2})$/))) return '+998 ' + m[2] + ' ' + m[3] + ' ' + m[4] + ' ' + m[5];
+    var cc = 1; for (var n = 3; n >= 1; n--) { if (DIAL[d.slice(0, n)]) { cc = n; break; } }
+    var rest = d.slice(cc).replace(/(\d{3})(?=\d)/g, '$1 ');
+    return '+' + d.slice(0, cc) + ' ' + rest;
+  }
+  function phoneHtml(v) {
+    var f = flagOf(String(v || '').replace(/[^\d]/g, '').length > 3 ? String(v).replace(/[^\d]/g, '') : '');
+    var digits = String(v || '').match(/^\+(\d{1,3})/);
+    if (!f && digits) f = flagOf(digits[1]);
+    return (f ? f + ' ' : '') + esc(prettyPhone(v));
+  }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return Number(n || 0).toLocaleString('ru-RU'); }
@@ -253,7 +305,7 @@
     var reqs = d.requests || [], rows = '';
     reqs.forEach(function (q) {
       var cls = q.status === 'Ведёт ресепшн' ? 'done' : 'wait';
-      rows += '<tr><td>' + esc(when(q.at)) + '</td><td>' + esc(q.name) + '<br><span class="msg">' + esc(q.guest) + '</span></td><td><span class="tag ' + cls + '">' + esc(q.status) + '</span></td><td class="msg">' + esc(q.last_message || '—') + '</td></tr>';
+      rows += '<tr><td>' + esc(when(q.at)) + '</td><td>' + esc(q.name) + '<br><span class="msg">' + phoneHtml(q.guest) + '</span></td><td><span class="tag ' + cls + '">' + esc(q.status) + '</span></td><td class="msg">' + esc(q.last_message || '—') + '</td></tr>';
     });
     html += '<section class="card"><h2>Заявки для ресепшна</h2><p class="sub">Гости, которых ассистент передал сотрудникам: бронь, оплата, отмена, особые просьбы</p>'
       + (rows ? '<table><thead><tr><th>Когда</th><th>Гость</th><th>Статус</th><th>Последнее сообщение</th></tr></thead><tbody>' + rows + '</tbody></table>' : '<div class="empty">Пока нет заявок.</div>') + '</section>';
@@ -327,7 +379,7 @@
       return '<button type="button" class="item" data-id="' + esc(c.id) + '"' + (c.id === selected ? ' aria-current="true"' : '') + '>'
         + '<div class="top"><span class="nm">' + esc(c.name) + '</span><span class="tm">' + esc(shortWhen(c.last_at)) + '</span></div>'
         + '<div class="pv">' + (c.last_direction === 'outbound' ? '↪ ' : '') + esc(c.preview || '—') + '</div>'
-        + '<div class="meta"><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span><span>' + esc(c.guest) + '</span><span>· ' + num(c.messages) + ' сообщ.</span></div></button>';
+        + '<div class="meta"><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span><span>' + phoneHtml(c.guest) + '</span><span>· ' + num(c.messages) + ' сообщ.</span></div></button>';
     }).join('');
     box.querySelectorAll('.item').forEach(function (b) { b.addEventListener('click', function () { openChat(b.getAttribute('data-id')); }); });
   }
@@ -335,7 +387,7 @@
     var cls = m.direction === 'inbound' ? 'g' : (m.role === 'ai' ? 'a' : 'r');
     var who = m.direction === 'inbound' ? 'Гость' : (m.role === 'ai' ? 'AI-ассистент' : 'Ресепшн');
     var body = m.body && m.body.trim() ? m.body : (m.type && m.type !== 'text' ? '📎 ' + m.type : '—');
-    return '<div class="b ' + cls + '"><span class="who">' + who + '</span>' + esc(body) + '<span class="t">' + esc(timeLabel(m.at)) + '</span></div>';
+    return '<div class="b ' + cls + '"><span class="who">' + who + '</span>' + esc(body) + '<span class="t">' + esc(timeLabel(m.at)) + (m.direction === 'outbound' && m.role !== 'ai' ? '<span class="st">' + esc({ pending: 'отправляется…', accepted: 'отправлено', sent: 'отправлено', delivered: 'доставлено', read: 'прочитано', failed: 'не отправлено' }[m.status] || '') + '</span>' : '') + '</span></div>';
   }
   function drawThread() {
     var box = document.getElementById('thread'); if (!box) return;
@@ -354,11 +406,78 @@
     });
     var prev = document.getElementById('msgs');
     var atBottom = !prev || prev.scrollHeight - prev.scrollTop - prev.clientHeight < 80;
-    box.innerHTML = '<div class="head"><button type="button" class="back" id="back">← Назад</button><div class="who"><b>' + esc(threadData.name) + '</b><span class="sm">' + esc(threadData.guest) + '</span></div><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span></div>'
-      + '<div class="msgs" id="msgs">' + html + '</div><div class="ro">Только просмотр · ответы гостям отправляет ассистент или ресепшн</div>';
+    var canReply = !!threadData.can_reply, handling = threadData.state === 'human_handling';
+    var ctrl = canReply ? (handling ? '<button type="button" class="act" id="resume">Вернуть AI</button>' : '<button type="button" class="act pri" id="take">✋ Взять диалог</button>') : '';
+    var foot;
+    if (canReply && handling) {
+      foot = threadData.window_open
+        ? '<form class="composer" id="composer"><textarea id="txt" rows="2" maxlength="4000" placeholder="Напишите ответ гостю…" aria-label="Ответ гостю"></textarea><button type="submit" class="act pri" id="sendbtn">Отправить</button></form><div class="cmsg" id="cmsg" role="status"></div>'
+        : '<div class="ro">С последнего сообщения гостя прошло более 24 часов: свободный текст отправить нельзя.</div>';
+    } else if (canReply) {
+      foot = '<div class="ro">Ассистент отвечает сам. Нажмите «Взять диалог», чтобы ответить гостю.</div>';
+    } else {
+      foot = '<div class="ro">Только просмотр · ответы гостям отправляет ассистент или ресепшн</div>';
+    }
+    var draft = (document.getElementById('txt') || {}).value || '';
+    box.innerHTML = '<div class="head"><button type="button" class="back" id="back">← Назад</button><div class="who"><b>' + esc(threadData.name) + '</b><span class="sm">' + phoneHtml(threadData.guest) + '</span></div><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span>' + ctrl + '</div>'
+      + '<div class="msgs" id="msgs">' + html + '</div>' + foot;
+    wireReply(draft);
     document.getElementById('back').addEventListener('click', function () { selected = null; threadData = null; drawList(); drawThread(); });
     var el = document.getElementById('msgs'); if (atBottom) el.scrollTop = el.scrollHeight; else if (prev) el.scrollTop = prev.scrollTop;
   }
+
+  var ERR_TEXT = {
+    read_only: 'Эта ссылка только для просмотра.', not_human_handling: 'Диалог уже не в режиме ресепшна. Нажмите «Взять диалог» и повторите.',
+    window_closed: 'Прошло более 24 часов с последнего сообщения гостя: свободный текст отправить нельзя.', invalid_text: 'Сообщение пустое или слишком длинное.',
+    not_connected: 'Отправка не подключена.', invalid_link: 'Ссылка больше не действует.'
+  };
+  var pendingKey = null, pendingText = '';
+  function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); }); } }
+  function reloadThread(id) {
+    return call({ action: 'conversation', conversation_id: id }).then(function (t) { if (t.status === 200 && selected === id) { threadData = t.body; drawThread(); } });
+  }
+  function wireReply(draft) {
+    var id = selected;
+    document.getElementById('back').addEventListener('click', function () { selected = null; threadData = null; drawList(); drawThread(); });
+    var take = document.getElementById('take'), res = document.getElementById('resume'), form = document.getElementById('composer');
+    if (take) take.addEventListener('click', function () {
+      take.disabled = true; take.textContent = 'Подключаемся…';
+      call({ action: 'takeover', conversation_id: id }).then(function () { return reloadThread(id); }).then(loadListOnly).catch(function () { take.disabled = false; take.textContent = '✋ Взять диалог'; });
+    });
+    if (res) {
+      var armed = false, timerR = null;
+      res.addEventListener('click', function () {
+        if (!armed) { armed = true; res.textContent = 'Точно вернуть AI?'; res.classList.add('warn'); timerR = setTimeout(function () { armed = false; res.textContent = 'Вернуть AI'; res.classList.remove('warn'); }, 4000); return; }
+        clearTimeout(timerR); res.disabled = true; res.textContent = 'Возвращаем…';
+        call({ action: 'resume', conversation_id: id }).then(function () { return reloadThread(id); }).then(loadListOnly).catch(function () { res.disabled = false; });
+      });
+    }
+    if (form) {
+      var ta = document.getElementById('txt'), btn = document.getElementById('sendbtn'), msg = document.getElementById('cmsg');
+      if (draft) ta.value = draft;
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); } });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = ta.value.trim(); if (!text || btn.disabled) return;
+        // the same text after a network failure reuses the same key, so a message can never go out twice
+        if (!pendingKey || pendingText !== text) { pendingKey = uuid(); pendingText = text; }
+        btn.disabled = true; btn.textContent = 'Отправляем…'; msg.textContent = '';
+        call({ action: 'send', conversation_id: id, text: text, idempotency_key: pendingKey }).then(function (r) {
+          btn.disabled = false; btn.textContent = 'Отправить';
+          if (r.status === 200) { ta.value = ''; pendingKey = null; pendingText = ''; return reloadThread(id).then(loadListOnly); }
+          if (r.status === 202) { msg.textContent = 'Нет подтверждения отправки. Проверьте переписку, прежде чем писать снова.'; return; }
+          if (r.status === 502) { pendingKey = null; msg.textContent = 'Не отправлено: WhatsApp не принял сообщение. Текст сохранён в поле.'; return; }
+          msg.textContent = ERR_TEXT[r.body && r.body.error] || 'Не удалось отправить. Попробуйте ещё раз.';
+          if (r.body && (r.body.error === 'not_human_handling' || r.body.error === 'window_closed')) reloadThread(id);
+        }).catch(function () { btn.disabled = false; btn.textContent = 'Отправить'; msg.textContent = 'Нет соединения. Повторите отправку: дубликата не будет.'; });
+      });
+    }
+    var el = document.getElementById('msgs'); if (el) { var prevScroll = el.scrollTop; el.scrollTop = el.scrollHeight; if (!el.dataset.fresh) el.dataset.fresh = '1'; }
+  }
+  function loadListOnly() {
+    return call({ action: 'conversations' }).then(function (r) { if (r.status === 200) { convs = r.body || []; drawList(); } });
+  }
+
   function openChat(id) {
     selected = id; threadData = null; drawList();
     call({ action: 'conversation', conversation_id: id }).then(function (r) {
@@ -373,7 +492,7 @@
       .then(function (r) {
         if (handleError(r)) return;
         convs = r.body || []; renderChats();
-        if (selected) { call({ action: 'conversation', conversation_id: selected }).then(function (t) { if (t.status === 200 && selected === t.body.id) { threadData = t.body; drawThread(); } }).catch(function () {}); }
+        if (selected) { call({ action: 'conversation', conversation_id: selected }).then(function (t) { if (t.status === 200 && selected === t.body.id) { threadData = t.body; var tx = document.getElementById('txt'); if (!(tx && tx.value.trim())) drawThread(); } }).catch(function () {}); }
         stamp();
       })
       .catch(function () { fail('Нет соединения', 'Проверьте интернет и обновите страницу.'); });
