@@ -133,7 +133,7 @@
       <h1 id="hotel">Жаннат Резорт Кой-Таш</h1>
       <p>Панель управления · AI-ассистент в WhatsApp</p>
     </div>
-    <div class="seg" id="period" role="group" aria-label="Период">
+    <div class="seg" id="period" role="group" aria-label="Период" style="display:none">
       <button type="button" data-days="7" aria-pressed="false">7 дней</button>
       <button type="button" data-days="30" aria-pressed="true">30 дней</button>
       <button type="button" data-days="90" aria-pressed="false">90 дней</button>
@@ -141,8 +141,8 @@
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Разделы">
-    <button type="button" role="tab" id="tab-overview" aria-selected="true" data-view="overview">Обзор</button>
-    <button type="button" role="tab" id="tab-chats" aria-selected="false" data-view="chats">Диалоги</button>
+    <button type="button" role="tab" id="tab-chats" aria-selected="true" data-view="chats">Диалоги</button>
+    <button type="button" role="tab" id="tab-overview" aria-selected="false" data-view="overview">Обзор</button>
   </nav>
 
   <div id="app"><div class="grid kpis"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
@@ -373,7 +373,7 @@
   }
 
   // ---------- shell ----------
-  var view = 'overview';
+  var view = 'chats';
   function load() {
     if (!key) { fail('Нужна ссылка доступа', 'Откройте страницу по персональной ссылке, которую вам отправили.'); return; }
     if (view === 'overview') loadOverview(); else loadChats();
