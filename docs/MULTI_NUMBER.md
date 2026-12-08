@@ -16,7 +16,7 @@ Status as of 2026-12-05. One business, several WhatsApp numbers. Each number has
   - `product = salesbot` and **no** prompt: the "Number Ready?" gate stops the run. The chat is saved but nobody is answered (fail closed). The watchdog ignores such chats.
   - Anything else: the unchanged course bot.
 - **Right sender.** Every outbound path (bot reply, dashboard reply, follow-ups, after-payment templates) sends from the phone number ID of the conversation's own number.
-- **Dashboard.** Header switch "Курс / Satuu AI" (remembered per browser). A ☎ number badge on each chat and a number filter appear for owners and directors when more than one number is visible. Managers only see their own chats and never see numbers.
+- **Dashboard.** Header switch "Курс / Satuu AI" (Satuu AI by default, then remembered per browser). A ☎ number badge on each chat and a number filter appear for owners and directors when more than one number is visible. Managers only see their own chats and never see numbers.
 
 ## Files in this change
 

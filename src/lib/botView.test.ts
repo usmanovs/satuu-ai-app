@@ -60,22 +60,24 @@ describe('remembered choice', () => {
   });
   afterEach(() => { vi.unstubAllGlobals(); });
 
-  test('defaults to the course bot, round-trips, ignores junk and an old "all"', () => {
-    expect(readBotView()).toBe('course');
-    saveBotView('salesbot');
+  test('defaults to Satuu AI, round-trips, ignores junk', () => {
     expect(readBotView()).toBe('salesbot');
     saveBotView('course');
     expect(readBotView()).toBe('course');
-    store.set('botView', 'nonsense');
-    expect(readBotView()).toBe('course');
-    store.set('botView', 'all'); // stored by the earlier version that had an "All" button
-    expect(readBotView()).toBe('course');
+    saveBotView('salesbot');
+    expect(readBotView()).toBe('salesbot');
+    store.set('botView.v2', 'nonsense');
+    expect(readBotView()).toBe('salesbot');
     expect(isBotView('course')).toBe(true);
     expect(isBotView('x')).toBe(false);
   });
+  test('a choice saved under the old default is ignored', () => {
+    store.set('botView', 'course');
+    expect(readBotView()).toBe('salesbot');
+  });
   test('works when storage is unavailable', () => {
     vi.stubGlobal('localStorage', { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } });
-    expect(readBotView()).toBe('course');
+    expect(readBotView()).toBe('salesbot');
     expect(() => saveBotView('course')).not.toThrow();
   });
 });

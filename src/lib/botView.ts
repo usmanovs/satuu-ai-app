@@ -10,18 +10,19 @@ export const BOT_VIEWS: { id: Exclude<BotView, 'all'>; label: string }[] = [
   { id: 'salesbot', label: 'Satuu AI' },
 ];
 
-const STORAGE_KEY = 'botView';
+// v2: the default moved from the course bot to Satuu AI, so choices saved before that are ignored once.
+const STORAGE_KEY = 'botView.v2';
 
 export function isBotView(v: unknown): v is BotView {
   return v === 'all' || v === 'course' || v === 'salesbot';
 }
 
-/** The remembered choice. Defaults to the course bot when nothing is stored, storage is unavailable, or an old "all" is stored. */
+/** The remembered choice. Defaults to Satuu AI when nothing is stored, storage is unavailable, or the value is unknown. */
 export function readBotView(): BotView {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'salesbot' ? 'salesbot' : 'course';
+    return localStorage.getItem(STORAGE_KEY) === 'course' ? 'course' : 'salesbot';
   } catch {
-    return 'course';
+    return 'salesbot';
   }
 }
 
