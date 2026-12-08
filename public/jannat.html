@@ -32,6 +32,9 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 48px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 6px 0 18px; }
   header img { width: 46px; height: 46px; }
+  .botnum { margin-left: auto; text-align: right; }
+  .botnum span { display: block; color: var(--muted); font-size: 12px; }
+  .botnum b { font-size: 15px; white-space: nowrap; }
   header h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: .01em; }
   header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
   .grow { flex: 1; min-width: 160px; }
@@ -161,6 +164,7 @@
       <button type="button" data-days="30" aria-pressed="true">30 дней</button>
       <button type="button" data-days="90" aria-pressed="false">90 дней</button>
     </div>
+    <div class="botnum" id="botnum" hidden><span>Номер бота в WhatsApp</span><b></b></div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Разделы">
@@ -522,8 +526,18 @@
 
   // ---------- shell ----------
   var view = 'chats';
+  // which WhatsApp number this dashboard belongs to (follows the access code)
+  function loadBotNumber() {
+    var el = document.getElementById('botnum'), asked = key;
+    call({ action: 'overview', days: 1 }).then(function (r) {
+      var n = r.status === 200 && key === asked && r.body && r.body.bot_number;
+      el.hidden = !n;
+      if (n) el.querySelector('b').innerHTML = phoneHtml(n);
+    }).catch(function () {});
+  }
   function load() {
-    if (!key) { showLogin(''); return; }
+    if (!key) { document.getElementById('botnum').hidden = true; showLogin(''); return; }
+    loadBotNumber();
     if (view === 'overview') loadOverview(); else loadChats();
   }
   function setView(v) {
@@ -542,7 +556,7 @@
     });
   });
   window.addEventListener('hashchange', function () { var c = readCode(location.hash); if (c) { key = c; try { localStorage.setItem('jk', c); } catch (e) {} load(); } });
-  var lo = document.getElementById('logout'); if (key && key !== DEMO_KEY) lo.style.display = ''; lo.addEventListener('click', function (e) { e.preventDefault(); forgetCode(); DEMO_KEY = ''; history.replaceState(null, '', location.pathname); showLogin(''); });
+  var lo = document.getElementById('logout'); if (key && key !== DEMO_KEY) lo.style.display = ''; lo.addEventListener('click', function (e) { e.preventDefault(); forgetCode(); DEMO_KEY = ''; document.getElementById('botnum').hidden = true; history.replaceState(null, '', location.pathname); showLogin(''); });
   load();
   timer = setInterval(load, 60000);
 })();
