@@ -92,6 +92,8 @@
   .tabs button { appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: inherit; font-size: 14.5px; padding: 9px 14px; cursor: pointer; margin-bottom: -1px; }
   .tabs button[aria-selected="true"] { color: var(--gold); border-bottom-color: var(--gold); font-weight: 650; }
   .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .tabs .bell { margin-left: auto; align-self: center; font-size: 13px; padding: 6px 12px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 999px; }
+  .tabs .bell[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
   .chats { display: grid; grid-template-columns: 1fr; gap: 12px; min-height: 60vh; }
   @media (min-width: 820px) { .chats { grid-template-columns: 340px 1fr; } }
   .list { padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 76vh; }
@@ -170,6 +172,7 @@
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <button type="button" role="tab" id="tab-chats" aria-selected="true" data-view="chats">Диалоги</button>
     <button type="button" role="tab" id="tab-overview" aria-selected="false" data-view="overview">Обзор</button>
+    <button type="button" class="bell" id="bell" aria-pressed="false">🔕 Включить звук и уведомления</button>
   </nav>
 
   <div id="app"><div class="grid kpis"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div>
@@ -559,12 +562,12 @@
   }
   function setView(v) {
     view = v; selected = null; threadData = null;
-    document.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === v ? 'true' : 'false'); });
+    document.querySelectorAll('.tabs button[data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === v ? 'true' : 'false'); });
     document.getElementById('period').style.display = v === 'overview' ? '' : 'none';
     app.innerHTML = '<div class="grid kpis"><div class="skeleton"></div><div class="skeleton"></div></div>';
     load();
   }
-  document.querySelectorAll('.tabs button').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+  document.querySelectorAll('.tabs button[data-view]').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
   document.querySelectorAll('#period button').forEach(function (b) {
     b.addEventListener('click', function () {
       days = Number(b.getAttribute('data-days'));
@@ -574,8 +577,74 @@
   });
   window.addEventListener('hashchange', function () { var c = readCode(location.hash); if (c) { key = c; try { localStorage.setItem('jk', c); } catch (e) {} load(); } });
   var lo = document.getElementById('logout'); if (key && key !== DEMO_KEY) lo.style.display = ''; lo.addEventListener('click', function (e) { e.preventDefault(); forgetCode(); DEMO_KEY = ''; threads = {}; drafts = {}; selected = null; threadData = null; document.getElementById('botnum').hidden = true; history.replaceState(null, '', location.pathname); showLogin(''); });
+  // ---------- alerts: a sound and a desktop notification when a guest needs reception ----------
+  var alertsOn = false, audio = null, seen = null, seenKey = '', baseTitle = document.title, bell = document.getElementById('bell');
+  try { alertsOn = localStorage.getItem('jk_alerts') === '1'; } catch (e) {}
+  function soundReady() { return !!audio && audio.state === 'running'; }
+  function drawBell() {
+    bell.setAttribute('aria-pressed', alertsOn && soundReady() ? 'true' : 'false');
+    bell.textContent = !alertsOn ? '🔕 Включить звук и уведомления' : (soundReady() ? '🔔 Уведомления включены' : '🔕 Нажмите, чтобы включить звук');
+  }
+  // browsers allow sound only after a click on the page
+  function unlockSound() {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return Promise.resolve();
+    if (!audio) { audio = new A(); audio.onstatechange = drawBell; }
+    return audio.resume().then(drawBell, drawBell);
+  }
+  function chime() {
+    if (!soundReady()) return;
+    [[0, 880], [0.22, 1175], [0.6, 880], [0.82, 1175]].forEach(function (n) {
+      var o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + n[0];
+      o.frequency.value = n[1]; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.35, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
+      o.connect(g); g.connect(audio.destination); o.start(at); o.stop(at + 0.21);
+    });
+  }
+  function desktopNote(title, c) {
+    try {
+      if (!window.Notification || Notification.permission !== 'granted') return;
+      var n = new Notification(title, { body: c.name, tag: c.id });
+      n.onclick = function () { window.focus(); if (view !== 'chats') setView('chats'); openChat(c.id); n.close(); };
+    } catch (e) {} // some mobile browsers do not support this; the sound still plays
+  }
+  function check(rows) {
+    var next = {}, news = [], waiting = 0;
+    rows.forEach(function (c) {
+      var was = seen && seen[c.id];
+      next[c.id] = { status: c.status, at: c.last_at };
+      if (c.status === 'waiting') waiting++;
+      if (!seen) return; // first look after opening the page: remember, do not ring
+      if (c.status === 'waiting' && !(was && was.status === 'waiting')) news.push(['Гость ждёт ресепшн', c]);
+      else if (c.status === 'reception' && c.last_direction === 'inbound' && !(was && was.at === c.last_at)) news.push(['Новое сообщение от гостя', c]);
+    });
+    var changed = !!seen && JSON.stringify(next) !== JSON.stringify(seen);
+    seen = next;
+    document.title = (waiting ? '(' + waiting + ') ' : '') + baseTitle;
+    if (alertsOn && news.length) { chime(); news.forEach(function (x) { desktopNote(x[0], x[1]); }); }
+    if (changed && view === 'chats') loadChats();
+  }
+  function watch() {
+    if (!key) { seen = null; document.title = baseTitle; return; }
+    var asked = key;
+    if (asked !== seenKey) { seen = null; seenKey = asked; }
+    call({ action: 'conversations' }).then(function (r) { if (r.status === 200 && key === asked) check(r.body || []); }).catch(function () {});
+  }
+  bell.addEventListener('click', function () {
+    if (alertsOn && soundReady()) { alertsOn = false; }
+    else {
+      alertsOn = true;
+      unlockSound().then(chime);
+      try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+    }
+    try { localStorage.setItem('jk_alerts', alertsOn ? '1' : '0'); } catch (e) {}
+    drawBell();
+  });
+  document.addEventListener('click', function (e) { if (alertsOn && !soundReady() && e.target !== bell) unlockSound(); });
+  drawBell();
+
   load();
+  watch();
   timer = setInterval(load, 60000);
+  setInterval(watch, 15000);
 })();
 </script>
 </body>
