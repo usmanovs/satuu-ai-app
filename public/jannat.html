@@ -330,7 +330,7 @@
       .then(function (res) { return res.json().then(function (j) { return { status: res.status, body: j }; }); });
   }
   function handleError(r) {
-    if (r.status === 401) { forgetCode(); DEMO_KEY = ''; showLogin('Код недействителен. Проверьте код или попросите новый.'); return true; }
+    if (r.status === 401) { forgetCode(); DEMO_KEY = ''; threads = {}; drafts = {}; selected = null; threadData = null; showLogin('Код недействителен. Проверьте код или попросите новый.'); return true; }
     if (r.status !== 200) { fail('Не удалось загрузить данные', 'Попробуйте обновить страницу через минуту.'); return true; }
     return false;
   }
@@ -347,6 +347,7 @@
 
   // ---------- conversations ----------
   var convs = [], selected = null, query = '', onlyWaiting = false, threadData = null;
+  var threads = {}, drafts = {}, loadFailed = false; // per chat: last loaded transcript and unsent text
   var STATUS = { ai: ['AI отвечает', ''], waiting: ['Ждёт ресепшн', 'wait'], reception: ['Ведёт ресепшн', 'done'] };
   function dayLabel(iso) { return new Date(iso).toLocaleDateString('ru-RU', { timeZone: 'Asia/Bishkek', day: 'numeric', month: 'long' }); }
   function timeLabel(iso) { return new Date(iso).toLocaleTimeString('ru-RU', { timeZone: 'Asia/Bishkek', hour: '2-digit', minute: '2-digit' }); }
@@ -397,19 +398,28 @@
   function drawThread() {
     var box = document.getElementById('thread'); if (!box) return;
     var shell = document.getElementById('chats');
-    if (!selected || !threadData) {
+    // keep unsent text with the chat it was typed in
+    var shown = box.getAttribute('data-conv') || '', old = document.getElementById('txt'), hadFocus = !!old && document.activeElement === old;
+    if (shown && old) drafts[shown] = old.value;
+    box.setAttribute('data-conv', selected && threadData ? selected : '');
+    if (!selected) {
       shell.classList.remove('open');
       box.innerHTML = '<div class="empty" style="margin:auto">Выберите диалог слева, чтобы прочитать переписку.</div>';
       return;
     }
     shell.classList.add('open');
+    if (!threadData) { // never leave the previous guest's messages on screen
+      box.innerHTML = '<div class="head"><button type="button" class="back" id="back">← Назад</button></div><div class="empty" style="margin:auto" role="status">' + (loadFailed ? 'Не удалось загрузить переписку. Нажмите на диалог ещё раз.' : 'Загружаем переписку…') + '</div>';
+      document.getElementById('back').addEventListener('click', function () { selected = null; drawList(); drawThread(); });
+      return;
+    }
     var st = STATUS[threadData.status] || STATUS.ai, html = '', lastDay = '';
     threadData.messages.forEach(function (m) {
       var dl = dayLabel(m.at);
       if (dl !== lastDay) { html += '<div class="day">' + esc(dl) + '</div>'; lastDay = dl; }
       html += bubble(m);
     });
-    var prev = document.getElementById('msgs');
+    var prev = shown === selected ? document.getElementById('msgs') : null;
     var atBottom = !prev || prev.scrollHeight - prev.scrollTop - prev.clientHeight < 80;
     var canReply = !!threadData.can_reply, handling = threadData.state === 'human_handling';
     var ctrl = canReply ? (handling ? '<button type="button" class="act" id="resume">Вернуть AI</button>' : '<button type="button" class="act pri" id="take">✋ Взять диалог</button>') : '';
@@ -423,11 +433,11 @@
     } else {
       foot = '<div class="ro">Только просмотр · ответы гостям отправляет ассистент или ресепшн</div>';
     }
-    var draft = (document.getElementById('txt') || {}).value || '';
+    var draft = drafts[selected] || '';
     box.innerHTML = '<div class="head"><button type="button" class="back" id="back">← Назад</button><div class="who"><b>' + esc(threadData.name) + '</b><span class="sm">' + phoneHtml(threadData.guest) + '</span></div><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span>' + ctrl + '</div>'
       + '<div class="msgs" id="msgs">' + html + '</div>' + foot;
     wireReply(draft);
-    document.getElementById('back').addEventListener('click', function () { selected = null; threadData = null; drawList(); drawThread(); });
+    if (hadFocus && shown === selected && document.getElementById('txt')) document.getElementById('txt').focus();
     var el = document.getElementById('msgs'); if (atBottom) el.scrollTop = el.scrollHeight; else if (prev) el.scrollTop = prev.scrollTop;
   }
 
@@ -439,7 +449,7 @@
   var pendingKey = null, pendingText = '';
   function uuid() { try { return crypto.randomUUID(); } catch (e) { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return Math.floor(Math.random() * 16).toString(16); }); } }
   function reloadThread(id) {
-    return call({ action: 'conversation', conversation_id: id }).then(function (t) { if (t.status === 200 && selected === id) { threadData = t.body; drawThread(); } });
+    return call({ action: 'conversation', conversation_id: id }).then(function (t) { if (t.status === 200) { threads[id] = t.body; if (selected === id) { threadData = t.body; drawThread(); } } });
   }
   function wireReply(draft) {
     var id = selected;
@@ -465,11 +475,15 @@
         e.preventDefault();
         var text = ta.value.trim(); if (!text || btn.disabled) return;
         // the same text after a network failure reuses the same key, so a message can never go out twice
-        if (!pendingKey || pendingText !== text) { pendingKey = uuid(); pendingText = text; }
+        if (!pendingKey || pendingText !== id + ' ' + text) { pendingKey = uuid(); pendingText = id + ' ' + text; }
         btn.disabled = true; btn.textContent = 'Отправляем…'; msg.textContent = '';
         call({ action: 'send', conversation_id: id, text: text, idempotency_key: pendingKey }).then(function (r) {
           btn.disabled = false; btn.textContent = 'Отправить';
-          if (r.status === 200) { ta.value = ''; pendingKey = null; pendingText = ''; return reloadThread(id).then(loadListOnly); }
+          if (r.status === 200) {
+            ta.value = ''; pendingKey = null; pendingText = ''; delete drafts[id];
+            var cur = document.getElementById('txt'); if (selected === id && cur && cur.value.trim() === text) cur.value = '';
+            return reloadThread(id).then(loadListOnly);
+          }
           if (r.status === 202) { msg.textContent = 'Нет подтверждения отправки. Проверьте переписку, прежде чем писать снова.'; return; }
           if (r.status === 502) { pendingKey = null; msg.textContent = 'Не отправлено: WhatsApp не принял сообщение. Текст сохранён в поле.'; return; }
           msg.textContent = ERR_TEXT[r.body && r.body.error] || 'Не удалось отправить. Попробуйте ещё раз.';
@@ -484,20 +498,23 @@
   }
 
   function openChat(id) {
-    selected = id; threadData = null; drawList();
+    // show the chosen chat at once (last loaded copy or a loading note), then refresh it
+    selected = id; threadData = threads[id] || null; loadFailed = false; drawList(); drawThread();
+    function failed() { if (selected === id && !threadData) { loadFailed = true; drawThread(); } }
     call({ action: 'conversation', conversation_id: id }).then(function (r) {
-      if (selected !== id) return;
       if (r.status === 401) { handleError(r); return; }
-      if (r.status !== 200) { return; }
+      if (r.status !== 200) { failed(); return; }
+      threads[id] = r.body;
+      if (selected !== id) return;
       threadData = r.body; drawThread();
-    }).catch(function () {});
+    }).catch(failed);
   }
   function loadChats() {
     call({ action: 'conversations' })
       .then(function (r) {
         if (handleError(r)) return;
         convs = r.body || []; renderChats();
-        if (selected) { call({ action: 'conversation', conversation_id: selected }).then(function (t) { if (t.status === 200 && selected === t.body.id) { threadData = t.body; var tx = document.getElementById('txt'); if (!(tx && tx.value.trim())) drawThread(); } }).catch(function () {}); }
+        if (selected) { call({ action: 'conversation', conversation_id: selected }).then(function (t) { if (t.status === 200 && selected === t.body.id) { threads[selected] = t.body; threadData = t.body; var tx = document.getElementById('txt'); if (!(tx && tx.value.trim())) drawThread(); } }).catch(function () {}); }
         stamp();
       })
       .catch(function () { fail('Нет соединения', 'Проверьте интернет и обновите страницу.'); });
@@ -556,7 +573,7 @@
     });
   });
   window.addEventListener('hashchange', function () { var c = readCode(location.hash); if (c) { key = c; try { localStorage.setItem('jk', c); } catch (e) {} load(); } });
-  var lo = document.getElementById('logout'); if (key && key !== DEMO_KEY) lo.style.display = ''; lo.addEventListener('click', function (e) { e.preventDefault(); forgetCode(); DEMO_KEY = ''; document.getElementById('botnum').hidden = true; history.replaceState(null, '', location.pathname); showLogin(''); });
+  var lo = document.getElementById('logout'); if (key && key !== DEMO_KEY) lo.style.display = ''; lo.addEventListener('click', function (e) { e.preventDefault(); forgetCode(); DEMO_KEY = ''; threads = {}; drafts = {}; selected = null; threadData = null; document.getElementById('botnum').hidden = true; history.replaceState(null, '', location.pathname); showLogin(''); });
   load();
   timer = setInterval(load, 60000);
 })();
