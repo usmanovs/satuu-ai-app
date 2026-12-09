@@ -18,7 +18,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <title>Жаннат Резорт Кой-Таш — панель управления</title>
-<link rel="icon" type="image/png" href="jannat-mark.png">
+<link rel="icon" type="image/png" href="/jannat-mark.png">
 <style>
   :root {
     --bg: #1d1b18; --card: #26231f; --card2: #2e2a25; --line: #3a352e;
@@ -115,9 +115,9 @@
   @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } .bar > i { transition: none; } }
 
   .tabs { display: flex; gap: 6px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
-  .tabs button { appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: inherit; font-size: 14.5px; padding: 9px 14px; cursor: pointer; margin-bottom: -1px; }
-  .tabs button[aria-selected="true"] { color: var(--gold); border-bottom-color: var(--gold); font-weight: 650; }
-  .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+  .tabs a, .tabs button { appearance: none; text-decoration: none; display: inline-block; background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--muted); font: inherit; font-size: 14.5px; padding: 9px 14px; cursor: pointer; margin-bottom: -1px; }
+  .tabs a[aria-selected="true"], .tabs button[aria-selected="true"] { color: var(--gold); border-bottom-color: var(--gold); font-weight: 650; }
+  .tabs a:focus-visible, .tabs button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
   .tabs .bell { margin-left: auto; align-self: center; font-size: 13px; padding: 6px 12px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 999px; }
   .tabs .bell[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
   .chats { display: grid; grid-template-columns: 1fr; gap: 12px; min-height: 60vh; }
@@ -182,7 +182,7 @@
 <body>
 <div class="wrap">
   <header>
-    <img src="jannat-mark.png" alt="" width="46" height="46">
+    <img src="/jannat-mark.png" alt="" width="46" height="46">
     <div class="grow">
       <h1 id="hotel">Жаннат Резорт Кой-Таш</h1>
       <p>Панель управления · AI-ассистент в WhatsApp</p>
@@ -196,9 +196,9 @@
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Разделы">
-    <button type="button" role="tab" id="tab-chats" aria-selected="true" data-view="chats">Диалоги</button>
-    <button type="button" role="tab" id="tab-overview" aria-selected="false" data-view="overview">Обзор</button>
-    <button type="button" role="tab" id="tab-sources" aria-selected="false" data-view="sources">Источники</button>
+    <a role="tab" id="tab-chats" aria-selected="true" data-view="chats" href="/jannat">Диалоги</a>
+    <a role="tab" id="tab-overview" aria-selected="false" data-view="overview" href="/jannat/overview">Обзор</a>
+    <a role="tab" id="tab-sources" aria-selected="false" data-view="sources" href="/jannat/sources">Источники</a>
     <button type="button" class="bell" id="bell" aria-pressed="false">🔕 Включить звук и уведомления</button>
   </nav>
 
@@ -664,7 +664,19 @@
   }
 
   // ---------- shell ----------
-  var view = 'chats';
+  // Every tab has its own address (/jannat, /jannat/overview, /jannat/sources; /j works the same) so a tab can be shared as a link.
+  // Outside those paths (for example /jannat.html) the tab is kept in ?tab= instead.
+  var TABS = ['chats', 'overview', 'sources'];
+  var pathBase = (/^\/(jannat|j)(\/|$)/.exec(location.pathname) || [])[1] || '';
+  function viewFromUrl() {
+    var m = /^\/(?:jannat|j)\/([a-z]+)\/?$/.exec(location.pathname), t = m ? m[1] : (/[?&]tab=([a-z]+)/.exec(location.search) || [])[1];
+    return TABS.indexOf(t) >= 0 ? t : 'chats';
+  }
+  function pathFor(v) {
+    if (pathBase) return '/' + pathBase + (v === 'chats' ? '' : '/' + v);
+    return location.pathname + (v === 'chats' ? '' : '?tab=' + v);
+  }
+  var view = viewFromUrl();
   // which WhatsApp number this dashboard belongs to (follows the access code)
   function loadBotNumber() {
     var el = document.getElementById('botnum'), asked = key;
@@ -679,14 +691,22 @@
     loadBotNumber();
     if (view === 'overview') loadOverview(); else if (view === 'sources') loadSources(); else loadChats();
   }
-  function setView(v) {
+  function setView(v, fromHistory) {
     view = v; selected = null; threadData = null;
-    document.querySelectorAll('.tabs button[data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === v ? 'true' : 'false'); });
+    if (!fromHistory) { try { var u = pathFor(v) + location.hash; if (u !== location.pathname + location.search + location.hash) history.pushState({ view: v }, '', u); } catch (e) {} }
+    document.querySelectorAll('.tabs [data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === v ? 'true' : 'false'); });
     document.getElementById('period').style.display = v === 'overview' ? '' : 'none';
     app.innerHTML = '<div class="grid kpis"><div class="skeleton"></div><div class="skeleton"></div></div>';
     load();
   }
-  document.querySelectorAll('.tabs button[data-view]').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view')); }); });
+  document.querySelectorAll('.tabs [data-view]').forEach(function (b) {
+    b.setAttribute('href', pathFor(b.getAttribute('data-view')));
+    b.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return; // let the browser open it in a new tab
+      e.preventDefault(); setView(b.getAttribute('data-view'));
+    });
+  });
+  window.addEventListener('popstate', function () { setView(viewFromUrl(), true); });
   document.querySelectorAll('#period button').forEach(function (b) {
     b.addEventListener('click', function () {
       days = Number(b.getAttribute('data-days'));
@@ -760,6 +780,10 @@
   document.addEventListener('click', function (e) { if (alertsOn && !soundReady() && e.target !== bell) unlockSound(); });
   drawBell();
 
+  if (view !== 'chats') {
+    document.querySelectorAll('.tabs [data-view]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === view ? 'true' : 'false'); });
+    document.getElementById('period').style.display = view === 'overview' ? '' : 'none';
+  }
   load();
   watch();
   timer = setInterval(load, 60000);

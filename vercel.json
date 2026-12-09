@@ -5,7 +5,15 @@
       "destination": "/jannat.html"
     },
     {
+      "source": "/jannat/:tab(chats|overview|sources)",
+      "destination": "/jannat.html"
+    },
+    {
       "source": "/j",
+      "destination": "/jannat.html"
+    },
+    {
+      "source": "/j/:tab(chats|overview|sources)",
       "destination": "/jannat.html"
     },
     {
