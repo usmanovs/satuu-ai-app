@@ -376,7 +376,7 @@
   }
 
   // ---------- conversations ----------
-  var convs = [], selected = null, query = '', onlyWaiting = false, threadData = null;
+  var convs = [], selected = null, query = '', onlyWaiting = false, threadData = null, onlyEvents = false;
   var threads = {}, drafts = {}, loadFailed = false; // per chat: last loaded transcript and unsent text
   var STATUS = { ai: ['AI отвечает', ''], waiting: ['Ждёт ресепшн', 'wait'], reception: ['Ведёт ресепшн', 'done'] };
   function dayLabel(iso) { return new Date(iso).toLocaleDateString('ru-RU', { timeZone: 'Asia/Bishkek', day: 'numeric', month: 'long' }); }
@@ -391,21 +391,24 @@
   function renderChats() {
     var shell = document.getElementById('chats');
     if (!shell) {
-      app.innerHTML = '<div class="chats" id="chats"><section class="card list"><div class="tools"><input type="search" id="q" placeholder="Поиск по имени или тексту" aria-label="Поиск"><div class="chips"><button type="button" class="chip" id="f-all" aria-pressed="true">Все</button><button type="button" class="chip" id="f-wait" aria-pressed="false">Ждут ресепшн</button></div></div><div class="items" id="items"></div></section><section class="card thread" id="thread"></section></div>';
+      app.innerHTML = '<div class="chats" id="chats"><section class="card list"><div class="tools"><input type="search" id="q" placeholder="Поиск по имени или тексту" aria-label="Поиск"><div class="chips"><button type="button" class="chip" id="f-all" aria-pressed="true">Все</button><button type="button" class="chip" id="f-wait" aria-pressed="false">Ждут ресепшн</button><button type="button" class="chip" id="f-event" aria-pressed="false">Мероприятия и группы</button></div></div><div class="items" id="items"></div></section><section class="card thread" id="thread"></section></div>';
       document.getElementById('q').addEventListener('input', function (e) { query = e.target.value.toLowerCase(); drawList(); });
-      document.getElementById('f-all').addEventListener('click', function () { onlyWaiting = false; syncChips(); drawList(); });
-      document.getElementById('f-wait').addEventListener('click', function () { onlyWaiting = true; syncChips(); drawList(); });
+      document.getElementById('f-all').addEventListener('click', function () { onlyWaiting = false; onlyEvents = false; syncChips(); drawList(); });
+      document.getElementById('f-wait').addEventListener('click', function () { onlyWaiting = true; onlyEvents = false; syncChips(); drawList(); });
+      document.getElementById('f-event').addEventListener('click', function () { onlyEvents = true; onlyWaiting = false; syncChips(); drawList(); });
     }
     drawList(); drawThread();
   }
   function syncChips() {
-    document.getElementById('f-all').setAttribute('aria-pressed', onlyWaiting ? 'false' : 'true');
+    document.getElementById('f-all').setAttribute('aria-pressed', onlyWaiting || onlyEvents ? 'false' : 'true');
     document.getElementById('f-wait').setAttribute('aria-pressed', onlyWaiting ? 'true' : 'false');
+    document.getElementById('f-event').setAttribute('aria-pressed', onlyEvents ? 'true' : 'false');
   }
   function drawList() {
     var box = document.getElementById('items'); if (!box) return;
     var rows = convs.filter(function (c) {
       if (onlyWaiting && c.status !== 'waiting') return false;
+      if (onlyEvents && c.topic !== 'event') return false;
       if (!query) return true;
       return (c.name + ' ' + c.guest + ' ' + c.preview).toLowerCase().indexOf(query) !== -1;
     });
@@ -415,7 +418,7 @@
       return '<button type="button" class="item" data-id="' + esc(c.id) + '"' + (c.id === selected ? ' aria-current="true"' : '') + '>'
         + '<div class="top"><span class="nm">' + esc(c.name) + '</span><span class="tm">' + esc(shortWhen(c.last_at)) + '</span></div>'
         + '<div class="pv">' + (c.last_direction === 'outbound' ? '↪ ' : '') + esc(c.preview || '—') + '</div>'
-        + '<div class="meta"><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span><span>' + phoneHtml(c.guest) + '</span><span>· ' + num(c.messages) + ' сообщ.</span></div></button>';
+        + '<div class="meta"><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span>' + (c.topic === 'event' ? '<span class="tag">Мероприятие / группа</span>' : '') + '<span>' + phoneHtml(c.guest) + '</span><span>· ' + num(c.messages) + ' сообщ.</span></div></button>';
     }).join('');
     box.querySelectorAll('.item').forEach(function (b) { b.addEventListener('click', function () { openChat(b.getAttribute('data-id')); }); });
   }

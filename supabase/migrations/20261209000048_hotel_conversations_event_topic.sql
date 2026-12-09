@@ -1,0 +1,3 @@
+-- Jannat dashboard: hotel_conversations also returns `topic` = 'event' when a guest wrote about a conference, banquet, wedding,
+-- corporate event, seminar, group or "N people" with N >= 10 (keyword match on the guest's messages; a hint for the sales team,
+-- not a decision). The dashboard shows a tag "Мероприятие / группа" and a filter chip. Body: see the applied migration.
