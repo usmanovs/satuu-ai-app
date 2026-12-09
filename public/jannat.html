@@ -73,6 +73,32 @@
   .tag.done { background: rgba(143,194,154,.16); color: var(--ok); }
   .msg { color: var(--muted); max-width: 440px; overflow-wrap: anywhere; }
   .empty { color: var(--muted); padding: 18px 4px; text-align: center; }
+
+  /* sources tab */
+  .src-intro p { margin: 0 0 6px; color: var(--muted); font-size: 13.5px; }
+  .src-form { display: grid; gap: 10px; margin-top: 12px; }
+  .src-form input[type=text], .src-form textarea { width: 100%; box-sizing: border-box; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
+  .src-form textarea { min-height: 64px; resize: vertical; }
+  .src-form input[type=file] { color: var(--muted); font-size: 13.5px; }
+  .src-form label { font-size: 12.5px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .src-btn { appearance: none; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-size: 13px; padding: 7px 13px; border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .src-btn.primary { background: var(--gold); color: #2a2318; border-color: var(--gold); font-weight: 650; }
+  .src-btn.danger { color: #e8a39b; }
+  .src-btn:disabled { opacity: .55; cursor: default; }
+  .src-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .src-msg { font-size: 13px; min-height: 18px; color: var(--muted); }
+  .src-msg.err { color: #e8a39b; }
+  .src-list { display: grid; gap: 10px; margin-top: 14px; }
+  .src-item { display: flex; gap: 14px; align-items: flex-start; }
+  .src-thumb { flex: 0 0 72px; height: 72px; border-radius: 10px; background: var(--card2); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; overflow: hidden; color: var(--gold); font-weight: 700; font-size: 13px; }
+  .src-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .src-main { flex: 1; min-width: 0; }
+  .src-main h3 { margin: 0 0 2px; font-size: 15px; overflow-wrap: anywhere; }
+  .src-meta { color: var(--muted); font-size: 12.5px; }
+  .src-when { margin: 6px 0 8px; font-size: 13.5px; overflow-wrap: anywhere; }
+  .src-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .src-off { opacity: .6; }
+  @media (max-width: 520px) { .src-item { flex-direction: column; } .src-thumb { flex-basis: auto; width: 72px; } }
   .state { text-align: center; padding: 70px 16px; color: var(--muted); }
   .state h2 { color: var(--text); font-size: 20px; margin-bottom: 8px; }
   footer { margin-top: 18px; color: var(--muted); font-size: 12.5px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; }
@@ -172,6 +198,7 @@
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <button type="button" role="tab" id="tab-chats" aria-selected="true" data-view="chats">Диалоги</button>
     <button type="button" role="tab" id="tab-overview" aria-selected="false" data-view="overview">Обзор</button>
+    <button type="button" role="tab" id="tab-sources" aria-selected="false" data-view="sources">Источники</button>
     <button type="button" class="bell" id="bell" aria-pressed="false">🔕 Включить звук и уведомления</button>
   </nav>
 
@@ -544,6 +571,98 @@
     var f = document.getElementById('code'); if (f) f.focus();
   }
 
+
+  // ---------- sources: files the team uploads for the bot to send to guests ----------
+  var srcBusy = false, srcEditId = null, srcData = null;
+  function fmtSize(n) { if (!n) return ''; return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ'; }
+  function srcErr(code) {
+    return ({ read_only: 'У этой ссылки нет прав менять файлы.', invalid_source: 'Файл или описание не подошли. Нужен JPG, PNG или PDF и название.', file_too_large: 'Файл слишком большой: картинки до 5 МБ, PDF до 16 МБ.', invalid_link: 'Ссылка больше не действует.' })[code] || 'Не получилось. Попробуйте ещё раз.';
+  }
+  function loadSources() {
+    if (srcBusy) return;
+    var asked = key;
+    call({ action: 'sources' }).then(function (r) {
+      if (key !== asked || view !== 'sources' || srcBusy) return;
+      if (r.status !== 200) { if (handleError(r)) return; }
+      srcData = r.body; drawSources(); stamp();
+    }).catch(function () { fail('Нет соединения', 'Проверьте интернет и попробуйте ещё раз.'); });
+  }
+  function drawSources() {
+    var d = srcData || { sources: [], can_manage: false }, list = d.sources || [];
+    var h = '<section class="card src-intro"><h2 style="margin:0 0 6px;font-size:17px">Файлы для ассистента</h2>' +
+      '<p>Загрузите меню, прайс, афишу или фото. Когда вопрос гостя подходит под описание, ассистент сам отправит ему этот файл в чат. Новые файлы он видит сразу.</p>' +
+      '<p>Файлы: картинки JPG или PNG до 5 МБ, PDF до 16 МБ. Сейчас загружено: <b style="color:var(--gold)">' + list.length + '</b>.</p>';
+    if (d.can_manage) {
+      h += '<form class="src-form" id="src-form"><div><label for="src-file">Файл</label><input type="file" id="src-file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required></div>' +
+        '<div><label for="src-title">Название (его увидит команда)</label><input type="text" id="src-title" maxlength="80" placeholder="Например: Программа новогодней ночи" required></div>' +
+        '<div><label for="src-when">Когда отправлять гостю</label><textarea id="src-when" maxlength="400" placeholder="Например: когда гость спрашивает про шоу-программу или афишу Нового года"></textarea></div>' +
+        '<div class="src-actions"><button type="submit" class="src-btn primary" id="src-up">Загрузить</button></div><div class="src-msg" id="src-msg" role="status"></div></form>';
+    } else {
+      h += '<p>Эта ссылка только для просмотра: менять файлы нельзя.</p>';
+    }
+    h += '</section><div class="src-list">';
+    if (!list.length) h += '<div class="card state" style="padding:30px 16px">Файлов пока нет.</div>';
+    list.forEach(function (x) {
+      var thumb = x.kind === 'image' ? '<img src="' + esc(x.url) + '" alt="" loading="lazy">' : 'PDF';
+      var meta = [x.kind === 'image' ? 'Картинка' : 'Документ', fmtSize(x.size_bytes), x.file_name || ''].filter(Boolean).join(' · ');
+      h += '<article class="card src-item' + (x.active ? '' : ' src-off') + '" data-id="' + esc(x.id) + '"><div class="src-thumb">' + thumb + '</div><div class="src-main">';
+      if (srcEditId === x.id) {
+        h += '<div class="src-form"><div><label>Название</label><input type="text" class="e-title" maxlength="80" value="' + esc(x.title) + '"></div>' +
+          '<div><label>Когда отправлять гостю</label><textarea class="e-when" maxlength="400">' + esc(x.when_to_send) + '</textarea></div>' +
+          '<div class="src-actions"><button type="button" class="src-btn primary" data-a="save">Сохранить</button><button type="button" class="src-btn" data-a="cancel">Отмена</button></div></div>';
+      } else {
+        h += '<h3>' + esc(x.title) + (x.active ? '' : ' <span class="tag">выключен</span>') + '</h3><div class="src-meta">' + esc(meta) + '</div>' +
+          '<div class="src-when">' + (x.when_to_send ? esc(x.when_to_send) : '<span class="src-meta">Описание не заполнено: ассистент не поймёт, когда отправлять.</span>') + '</div>' +
+          '<div class="src-actions"><a class="src-btn" href="' + esc(x.url) + '" target="_blank" rel="noopener">Открыть</a>' +
+          (d.can_manage ? '<button type="button" class="src-btn" data-a="edit">Изменить</button><button type="button" class="src-btn" data-a="toggle">' + (x.active ? 'Выключить' : 'Включить') + '</button><button type="button" class="src-btn danger" data-a="del">Удалить</button>' : '') + '</div>';
+      }
+      h += '</div></article>';
+    });
+    h += '</div>';
+    app.innerHTML = h;
+    var f = document.getElementById('src-form'); if (f) f.addEventListener('submit', srcUpload);
+    app.querySelectorAll('.src-item [data-a]').forEach(function (b) { b.addEventListener('click', srcAction); });
+  }
+  function srcSay(text, bad) { var m = document.getElementById('src-msg'); if (m) { m.textContent = text; m.className = 'src-msg' + (bad ? ' err' : ''); } }
+  function srcUpload(ev) {
+    ev.preventDefault();
+    var file = document.getElementById('src-file').files[0], title = document.getElementById('src-title').value.trim(), when = document.getElementById('src-when').value.trim();
+    if (!file || !title) return;
+    var m = /\.([a-z0-9]+)$/i.exec(file.name || ''), ext = m ? m[1].toLowerCase() : '';
+    if (['jpg', 'jpeg', 'png', 'pdf'].indexOf(ext) < 0) { srcSay('Подойдут только JPG, PNG и PDF.', true); return; }
+    if (file.size > (ext === 'pdf' ? 16 : 5) * 1048576) { srcSay(srcErr('file_too_large'), true); return; }
+    var btn = document.getElementById('src-up'); btn.disabled = true; srcBusy = true; srcSay('Загружаем…');
+    call({ action: 'source_upload_url', ext: ext }).then(function (r) {
+      if (r.status !== 200) throw r.body && r.body.error ? r.body.error : 'x';
+      var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', file);
+      return fetch(r.body.signed_url, { method: 'PUT', body: fd }).then(function (u) {
+        if (!u.ok) throw 'upload_failed';
+        return call({ action: 'source_add', path: r.body.path, title: title, when_to_send: when, file_name: file.name });
+      });
+    }).then(function (r) {
+      if (r.status !== 200) throw r.body && r.body.error ? r.body.error : 'x';
+      srcBusy = false; srcEditId = null; loadSources();
+    }).catch(function (e) {
+      srcBusy = false; btn.disabled = false; srcSay(srcErr(typeof e === 'string' ? e : ''), true);
+    });
+  }
+  function srcAction(ev) {
+    var b = ev.currentTarget, a = b.getAttribute('data-a'), card = b.closest('.src-item'), id = card.getAttribute('data-id');
+    if (a === 'edit') { srcEditId = id; drawSources(); return; }
+    if (a === 'cancel') { srcEditId = null; drawSources(); return; }
+    var req;
+    if (a === 'save') req = { action: 'source_update', id: id, title: card.querySelector('.e-title').value.trim(), when_to_send: card.querySelector('.e-when').value.trim() };
+    else if (a === 'toggle') { var cur = (srcData.sources.filter(function (x) { return x.id === id; })[0] || {}).active; req = { action: 'source_update', id: id, active: !cur }; }
+    else if (a === 'del') { if (!window.confirm('Удалить файл? Ассистент больше не сможет его отправлять.')) return; req = { action: 'source_delete', id: id }; }
+    if (!req) return;
+    b.disabled = true; srcBusy = true;
+    call(req).then(function (r) {
+      srcBusy = false;
+      if (r.status !== 200) { b.disabled = false; window.alert(srcErr(r.body && r.body.error)); return; }
+      srcEditId = null; loadSources();
+    }).catch(function () { srcBusy = false; b.disabled = false; window.alert('Нет соединения. Попробуйте ещё раз.'); });
+  }
+
   // ---------- shell ----------
   var view = 'chats';
   // which WhatsApp number this dashboard belongs to (follows the access code)
@@ -558,7 +677,7 @@
   function load() {
     if (!key) { document.getElementById('botnum').hidden = true; showLogin(''); return; }
     loadBotNumber();
-    if (view === 'overview') loadOverview(); else loadChats();
+    if (view === 'overview') loadOverview(); else if (view === 'sources') loadSources(); else loadChats();
   }
   function setView(v) {
     view = v; selected = null; threadData = null;

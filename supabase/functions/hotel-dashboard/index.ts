@@ -14,6 +14,8 @@ const reply = (body: unknown, status = 200) =>
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEND_TIMEOUT_MS = 10_000;
+const SOURCE_BUCKET = 'hotel-sources';
+const SOURCE_EXT = new Set(['jpg', 'jpeg', 'png', 'pdf']);
 
 const ERRORS: Record<string, [number, string]> = {
   invalid_link: [401, 'invalid_link'],
@@ -24,6 +26,7 @@ const ERRORS: Record<string, [number, string]> = {
   invalid_text: [422, 'invalid_text'],
   invalid_idempotency_key: [422, 'invalid_request'],
   invalid_action: [422, 'invalid_request'],
+  invalid_source: [422, 'invalid_source'],
 };
 function mapError(message: string): Response | null {
   const code = (message ?? '').trim();
@@ -58,6 +61,69 @@ Deno.serve(async (req) => {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const convId = typeof body.conversation_id === 'string' ? body.conversation_id : '';
+
+
+    // ---- Sources tab: files the team uploads for the bot to send ----
+    if (action === 'sources') {
+      const r = await db.rpc('hotel_sources_list', { p_token_hash: hash });
+      if (r.error) return mapError(r.error.message) ?? reply({ error: 'internal_error' }, 500);
+      return reply(r.data);
+    }
+    if (action === 'source_upload_url') {
+      const chk = await db.rpc('hotel_sources_list', { p_token_hash: hash });
+      if (chk.error) return mapError(chk.error.message) ?? reply({ error: 'internal_error' }, 500);
+      if (!(chk.data as { can_manage: boolean }).can_manage) return reply({ error: 'read_only' }, 403);
+      const ext = typeof body.ext === 'string' ? body.ext.toLowerCase() : '';
+      if (!SOURCE_EXT.has(ext)) return reply({ error: 'invalid_source' }, 422);
+      const path = `u/${crypto.randomUUID()}/file.${ext}`;
+      const up = await db.storage.from(SOURCE_BUCKET).createSignedUploadUrl(path);
+      if (up.error || !up.data) { console.error('createSignedUploadUrl failed:', up.error?.message); return reply({ error: 'internal_error' }, 500); }
+      return reply({ path, signed_url: up.data.signedUrl });
+    }
+    if (action === 'source_add') {
+      const path = typeof body.path === 'string' ? body.path : '';
+      const m = /^u\/[0-9a-f-]{36}\/file\.(jpg|jpeg|png|pdf)$/.exec(path);
+      if (!m) return reply({ error: 'invalid_source' }, 422);
+      const kind = m[1] === 'pdf' ? 'document' : 'image';
+      const fileUrl = `${Deno.env.get('SUPABASE_URL')}/storage/v1/object/public/${SOURCE_BUCKET}/${path}`;
+      const head = await fetch(fileUrl, { method: 'HEAD' });
+      if (!head.ok) return reply({ error: 'invalid_source' }, 422);
+      const size = Number(head.headers.get('content-length') ?? 0);
+      const maxBytes = kind === 'image' ? 5 * 1024 * 1024 : 16 * 1024 * 1024;
+      if (size > maxBytes) {
+        await db.storage.from(SOURCE_BUCKET).remove([path]);
+        return reply({ error: 'file_too_large' }, 422);
+      }
+      const rawName = typeof body.file_name === 'string' ? body.file_name.replace(/[\r\n]/g, ' ').slice(0, 120) : '';
+      const sourceKey = 'f' + Array.from(crypto.getRandomValues(new Uint8Array(4))).map((b) => b.toString(16).padStart(2, '0')).join('');
+      const r = await db.rpc('hotel_source_add', {
+        p_token_hash: hash, p_key: sourceKey, p_title: typeof body.title === 'string' ? body.title : '',
+        p_when: typeof body.when_to_send === 'string' ? body.when_to_send : '', p_kind: kind, p_file_name: rawName || null, p_url: fileUrl, p_size: size || null,
+      });
+      if (r.error) { await db.storage.from(SOURCE_BUCKET).remove([path]); return mapError(r.error.message) ?? reply({ error: 'internal_error' }, 500); }
+      return reply(r.data);
+    }
+    if (action === 'source_update') {
+      const id = typeof body.id === 'string' ? body.id : '';
+      if (!UUID.test(id)) return reply({ error: 'invalid_request' }, 422);
+      const r = await db.rpc('hotel_source_update', {
+        p_token_hash: hash, p_id: id, p_title: typeof body.title === 'string' ? body.title : null,
+        p_when: typeof body.when_to_send === 'string' ? body.when_to_send : null, p_active: typeof body.active === 'boolean' ? body.active : null,
+      });
+      if (r.error) return mapError(r.error.message) ?? reply({ error: 'internal_error' }, 500);
+      return reply(r.data);
+    }
+    if (action === 'source_delete') {
+      const id = typeof body.id === 'string' ? body.id : '';
+      if (!UUID.test(id)) return reply({ error: 'invalid_request' }, 422);
+      const r = await db.rpc('hotel_source_delete', { p_token_hash: hash, p_id: id });
+      if (r.error) return mapError(r.error.message) ?? reply({ error: 'internal_error' }, 500);
+      const url = (r.data as { url?: string }).url ?? '';
+      const marker = `/storage/v1/object/public/${SOURCE_BUCKET}/`;
+      const at = url.indexOf(marker);
+      if (at >= 0) await db.storage.from(SOURCE_BUCKET).remove([decodeURIComponent(url.slice(at + marker.length))]);
+      return reply({ ok: true });
+    }
 
     let result;
     if (action === 'overview') {

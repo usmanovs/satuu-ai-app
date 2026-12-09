@@ -95,3 +95,10 @@ n8n workflow **11. Follow-up: Hotel Guests (Jannat)** (id `71utam58jelQKo0X`, **
 - the model writes a short, warm message from the real conversation (real hotel facts only; New Year early-booking tiers only while they are still valid) or answers SKIP when there is nothing sensible to say (just a greeting, declined, under 18, complaint).
 - fake `99900...` test chats are never picked in real runs; for a lab run set `test: true` in "Get Hotel Candidates" and revert it.
 - Meta's test number cannot message guests outside the allowed list, so this only reaches real guests once the hotel's own number is connected. After 24 h a pre-approved template would be needed (not built yet).
+
+## Sources tab (Jannat dashboard)
+
+`/jannat` → **Источники**: the team uploads JPG/PNG (≤5 MB) or PDF (≤16 MB) files with a title and a "when to send" description (table `hotel_sources`, public storage bucket `hotel-sources`; the first four rows point to `public/jannat-files/`). Needs a link with `can_reply` to add / edit / switch off / delete; other links can only read.
+- The `bot-prompt` function (Get Bot Settings) returns `files` for `jannat` numbers and replaces the `[[SOURCES_LIST]]` placeholder in the number's prompt with `- [[FILE:key]] title. when to send` lines, so a new file is known to the assistant on the very next message. A prompt without the placeholder behaves as before.
+- Workflow 1's "Pick Hotel Files" step reads that `files` list (fallback: the old built-in four), keeps marker keys `[a-z0-9_]+`, and sends `filename` only for documents.
+- The bot can only send what is in the list; for a topic without a file (for example room photos) it says so honestly.
