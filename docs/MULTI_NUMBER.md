@@ -86,3 +86,12 @@ Both:
 ## Jannat hotel hand-off text
 
 The "Pick Person Notice" step of workflow 1 sends a warm hotel text (no Satuu/Getforce contacts) when the number's `phone_number_id` is in its `HOTEL_NUMBERS` list; every other number keeps the original text. **When the new Jannat number is connected, add its phone_number_id to that list** (the lab id `99900000012346` is only for tests). The `bot-prompt` function also returns `workspace` ('satuu' / 'jannat') for a number, but the notice step cannot read it because "Get Bot Settings" does not run on the hand-off path.
+
+## Hotel follow-up (Jannat)
+
+n8n workflow **11. Follow-up: Hotel Guests (Jannat)** (id `71utam58jelQKo0X`, **unpublished** until the hotel's own number is live). Hourly 09-21 Bishkek it asks the `hotel-followup` function for Jannat-workspace chats where the guest asked, did not book and went quiet:
+- stage 1: guest's last message 3-20 h old; stage 2: next day (19-23 h), only if stage 1 was sent and the guest did not answer. Never after 23 h (WhatsApp's free window).
+- only chats where the AI is in charge (not handed to reception) and with no outcome; one row per stage in `hotel_followups`, so a stage is never sent twice.
+- the model writes a short, warm message from the real conversation (real hotel facts only; New Year early-booking tiers only while they are still valid) or answers SKIP when there is nothing sensible to say (just a greeting, declined, under 18, complaint).
+- fake `99900...` test chats are never picked in real runs; for a lab run set `test: true` in "Get Hotel Candidates" and revert it.
+- Meta's test number cannot message guests outside the allowed list, so this only reaches real guests once the hotel's own number is connected. After 24 h a pre-approved template would be needed (not built yet).
