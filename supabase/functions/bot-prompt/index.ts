@@ -9,7 +9,8 @@
 //   number_prompt  the number's own full system prompt, or null when it has none
 //   workspace      'satuu' (default) or 'jannat': which dashboard the number's chats belong to (n8n uses it for the hand-off text)
 //   files          (jannat numbers) the active files from the dashboard Sources tab: [{ key, type, url, filename, label }]; the
-//                  placeholder [[SOURCES_LIST]] in number_prompt is replaced by the matching list for the model
+//                  placeholder [[SOURCES_LIST]] in number_prompt is replaced by the matching list for the model;
+//                  [[TODAY]] is replaced by today's date in Bishkek (YYYY-MM-DD)
 // A caller that does not send phone_number_id gets exactly the old answer ({ prompt }).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -61,7 +62,9 @@ Deno.serve(async (req) => {
       const list = rows.length
         ? rows.map((r) => `- [[FILE:${r.key}]] ${r.title}. ${r.when_to_send || ''}`.trim()).join('\n')
         : '(no files are uploaded right now: say honestly that you have nothing to send)';
-      if (typeof out.number_prompt === 'string') out.number_prompt = out.number_prompt.replace('[[SOURCES_LIST]]', list);
+      // today's date in Bishkek (YYYY-MM-DD) so the assistant knows which promotions are still valid
+      const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Bishkek' });
+      if (typeof out.number_prompt === 'string') out.number_prompt = out.number_prompt.replace('[[SOURCES_LIST]]', list).split('[[TODAY]]').join(today);
     }
   }
   return reply(out);

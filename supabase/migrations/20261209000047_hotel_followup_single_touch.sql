@@ -1,0 +1,3 @@
+-- Hotel follow-up: ONE touch only. Picked when the guest's last message is 30 min - 20 h old (09:00-20:59 Bishkek), the last
+-- message in the chat is ours, the AI is in charge and there is no outcome. Stage 2 and the template stage are no longer selected
+-- (the workflow branches stay in n8n but never receive candidates). Body: see the applied migration.

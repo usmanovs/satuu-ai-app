@@ -103,3 +103,9 @@ n8n workflow **11. Follow-up: Hotel Guests (Jannat)** (id `71utam58jelQKo0X`, pu
 - The `bot-prompt` function (Get Bot Settings) returns `files` for `jannat` numbers and replaces the `[[SOURCES_LIST]]` placeholder in the number's prompt with `- [[FILE:key]] title. when to send` lines, so a new file is known to the assistant on the very next message. A prompt without the placeholder behaves as before.
 - Workflow 1's "Pick Hotel Files" step reads that `files` list (fallback: the old built-in four), keeps marker keys `[a-z0-9_]+`, and sends `filename` only for documents.
 - The bot can only send what is in the list; for a topic without a file (for example room photos) it says so honestly.
+
+### Update (9 Dec): one follow-up, paused
+
+After the hotel's feedback the follow-up is a **single touch** 30 min to 20 h after the guest's last message (`hotel_followup_candidates` returns stage 1 only; stage 2 and the template stage are no longer selected). The workflow runs every 15 minutes 09-21 Bishkek and its writer prompt now carries the real prices, the New Year package and discount tiers (with today's date) and skips groups/events. **The workflow is unpublished on purpose until the hotel approves the wording.** Before it was paused it ran hourly and sent 13 messages to existing chats (3 of them second touches).
+
+Assistant prompt changes the same day (live on both Jannat numbers): ages only for children, one upsell per price answer, objection handling, step-by-step lead to a booking, "reception confirms availability" wording, promotions with deadlines using `[[TODAY]]` (filled by `bot-prompt`), groups/events collected for the hotel sales team instead of the restaurant number. The hand-off text for complaints now starts with an apology.
