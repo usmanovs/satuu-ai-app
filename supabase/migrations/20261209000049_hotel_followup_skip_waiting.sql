@@ -1,0 +1,2 @@
+-- Hotel follow-up: never nudge a chat that is flagged "waiting for reception" (conversations.manager_needed_at is not null),
+-- even if the AI is technically still in charge. Body: see the applied migration (same as 47 plus this condition).
