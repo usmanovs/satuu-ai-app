@@ -99,6 +99,7 @@ Deno.serve(async (req) => {
       const r = await db.rpc('hotel_source_add', {
         p_token_hash: hash, p_key: sourceKey, p_title: typeof body.title === 'string' ? body.title : '',
         p_when: typeof body.when_to_send === 'string' ? body.when_to_send : '', p_kind: kind, p_file_name: rawName || null, p_url: fileUrl, p_size: size || null,
+        p_added_by: typeof body.added_by === 'string' ? body.added_by.replace(/[\r\n]/g, ' ').trim().slice(0, 60) : '',
       });
       if (r.error) { await db.storage.from(SOURCE_BUCKET).remove([path]); return mapError(r.error.message) ?? reply({ error: 'internal_error' }, 500); }
       return reply(r.data);

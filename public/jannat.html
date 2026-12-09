@@ -575,6 +575,10 @@
   // ---------- sources: files the team uploads for the bot to send to guests ----------
   var srcBusy = false, srcEditId = null, srcData = null;
   function fmtSize(n) { if (!n) return ''; return n >= 1048576 ? (n / 1048576).toFixed(1).replace('.', ',') + ' МБ' : Math.max(1, Math.round(n / 1024)) + ' КБ'; }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString('ru-RU', { timeZone: 'Asia/Bishkek', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+  function myName() { try { return localStorage.getItem('jk_name') || ''; } catch (e) { return ''; } }
   function srcErr(code) {
     return ({ read_only: 'У этой ссылки нет прав менять файлы.', invalid_source: 'Файл или описание не подошли. Нужен JPG, PNG или PDF и название.', file_too_large: 'Файл слишком большой: картинки до 5 МБ, PDF до 16 МБ.', invalid_link: 'Ссылка больше не действует.' })[code] || 'Не получилось. Попробуйте ещё раз.';
   }
@@ -594,6 +598,7 @@
       '<p>Файлы: картинки JPG или PNG до 5 МБ, PDF до 16 МБ. Сейчас загружено: <b style="color:var(--gold)">' + list.length + '</b>.</p>';
     if (d.can_manage) {
       h += '<form class="src-form" id="src-form"><div><label for="src-file">Файл</label><input type="file" id="src-file" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" required></div>' +
+        '<div><label for="src-name">Ваше имя (будет видно рядом с файлом)</label><input type="text" id="src-name" maxlength="60" placeholder="Например: Айгуль, ресепшн" value="' + esc(myName()) + '" required></div>' +
         '<div><label for="src-title">Название (его увидит команда)</label><input type="text" id="src-title" maxlength="80" placeholder="Например: Программа новогодней ночи" required></div>' +
         '<div><label for="src-when">Когда отправлять гостю</label><textarea id="src-when" maxlength="400" placeholder="Например: когда гость спрашивает про шоу-программу или афишу Нового года"></textarea></div>' +
         '<div class="src-actions"><button type="submit" class="src-btn primary" id="src-up">Загрузить</button></div><div class="src-msg" id="src-msg" role="status"></div></form>';
@@ -605,13 +610,14 @@
     list.forEach(function (x) {
       var thumb = x.kind === 'image' ? '<img src="' + esc(x.url) + '" alt="" loading="lazy">' : 'PDF';
       var meta = [x.kind === 'image' ? 'Картинка' : 'Документ', fmtSize(x.size_bytes), x.file_name || ''].filter(Boolean).join(' · ');
+      var added = 'Добавлено ' + fmtDate(x.created_at) + ' · ' + (x.added_by ? esc(x.added_by) : 'автор не указан');
       h += '<article class="card src-item' + (x.active ? '' : ' src-off') + '" data-id="' + esc(x.id) + '"><div class="src-thumb">' + thumb + '</div><div class="src-main">';
       if (srcEditId === x.id) {
         h += '<div class="src-form"><div><label>Название</label><input type="text" class="e-title" maxlength="80" value="' + esc(x.title) + '"></div>' +
           '<div><label>Когда отправлять гостю</label><textarea class="e-when" maxlength="400">' + esc(x.when_to_send) + '</textarea></div>' +
           '<div class="src-actions"><button type="button" class="src-btn primary" data-a="save">Сохранить</button><button type="button" class="src-btn" data-a="cancel">Отмена</button></div></div>';
       } else {
-        h += '<h3>' + esc(x.title) + (x.active ? '' : ' <span class="tag">выключен</span>') + '</h3><div class="src-meta">' + esc(meta) + '</div>' +
+        h += '<h3>' + esc(x.title) + (x.active ? '' : ' <span class="tag">выключен</span>') + '</h3><div class="src-meta">' + esc(meta) + '</div><div class="src-meta">' + added + '</div>' +
           '<div class="src-when">' + (x.when_to_send ? esc(x.when_to_send) : '<span class="src-meta">Описание не заполнено: ассистент не поймёт, когда отправлять.</span>') + '</div>' +
           '<div class="src-actions"><a class="src-btn" href="' + esc(x.url) + '" target="_blank" rel="noopener">Открыть</a>' +
           (d.can_manage ? '<button type="button" class="src-btn" data-a="edit">Изменить</button><button type="button" class="src-btn" data-a="toggle">' + (x.active ? 'Выключить' : 'Включить') + '</button><button type="button" class="src-btn danger" data-a="del">Удалить</button>' : '') + '</div>';
@@ -626,8 +632,9 @@
   function srcSay(text, bad) { var m = document.getElementById('src-msg'); if (m) { m.textContent = text; m.className = 'src-msg' + (bad ? ' err' : ''); } }
   function srcUpload(ev) {
     ev.preventDefault();
-    var file = document.getElementById('src-file').files[0], title = document.getElementById('src-title').value.trim(), when = document.getElementById('src-when').value.trim();
-    if (!file || !title) return;
+    var file = document.getElementById('src-file').files[0], who = document.getElementById('src-name').value.trim(), title = document.getElementById('src-title').value.trim(), when = document.getElementById('src-when').value.trim();
+    if (!file || !title || !who) return;
+    try { localStorage.setItem('jk_name', who); } catch (e) {}
     var m = /\.([a-z0-9]+)$/i.exec(file.name || ''), ext = m ? m[1].toLowerCase() : '';
     if (['jpg', 'jpeg', 'png', 'pdf'].indexOf(ext) < 0) { srcSay('Подойдут только JPG, PNG и PDF.', true); return; }
     if (file.size > (ext === 'pdf' ? 16 : 5) * 1048576) { srcSay(srcErr('file_too_large'), true); return; }
@@ -637,7 +644,7 @@
       var fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', file);
       return fetch(r.body.signed_url, { method: 'PUT', body: fd }).then(function (u) {
         if (!u.ok) throw 'upload_failed';
-        return call({ action: 'source_add', path: r.body.path, title: title, when_to_send: when, file_name: file.name });
+        return call({ action: 'source_add', path: r.body.path, title: title, when_to_send: when, file_name: file.name, added_by: who });
       });
     }).then(function (r) {
       if (r.status !== 200) throw r.body && r.body.error ? r.body.error : 'x';
