@@ -7,6 +7,7 @@
 //   number_found   true when that number is registered for the business
 //   product        'course' (default) or 'salesbot' (the bot that sells the Satuu AI bot itself)
 //   number_prompt  the number's own full system prompt, or null when it has none
+//   workspace      'satuu' (default) or 'jannat': which dashboard the number's chats belong to (n8n uses it for the hand-off text)
 // A caller that does not send phone_number_id gets exactly the old answer ({ prompt }).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -45,6 +46,11 @@ Deno.serve(async (req) => {
     out.number_found = found;
     out.product = found ? (profile.product ?? 'course') : 'course';
     out.number_prompt = found ? (profile.prompt_text ?? null) : null;
+    // non-fatal: if this lookup fails the bot behaves exactly as before ('satuu')
+    const { data: wn } = found
+      ? await db.from('wa_numbers').select('workspace').eq('business_id', business).eq('phone_number_id', rawPhone).maybeSingle()
+      : { data: null };
+    out.workspace = wn?.workspace === 'jannat' ? 'jannat' : 'satuu';
   }
   return reply(out);
 });

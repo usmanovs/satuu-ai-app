@@ -82,3 +82,7 @@ Both:
 - [ ] The "Все номера" filter lists both numbers when both have chats; switching Курс / Satuu AI resets it.
 - [ ] A webhook from a made-up phone number ID returns 422, creates no chat and no reply, and increments `unknown_number_events`.
 - [ ] Both numbers keep working at the same time; one customer can chat with both numbers as two separate chats.
+
+## Jannat hotel hand-off text
+
+The "Pick Person Notice" step of workflow 1 sends a warm hotel text (no Satuu/Getforce contacts) when the number's `phone_number_id` is in its `HOTEL_NUMBERS` list; every other number keeps the original text. **When the new Jannat number is connected, add its phone_number_id to that list** (the lab id `99900000012346` is only for tests). The `bot-prompt` function also returns `workspace` ('satuu' / 'jannat') for a number, but the notice step cannot read it because "Get Bot Settings" does not run on the hand-off path.
