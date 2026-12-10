@@ -126,8 +126,8 @@
   .list .tools { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
   .list input[type=search] { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; }
   .list input[type=search]:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
-  .chip { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+  .chips { display: flex; gap: 5px; flex-wrap: nowrap; }
+  .chip { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--muted); font: inherit; font-size: 12px; padding: 4px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
   .chip[aria-pressed="true"] { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
   .items { overflow-y: auto; flex: 1; }
   .item { display: block; width: 100%; text-align: left; appearance: none; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; font: inherit; padding: 12px; cursor: pointer; }
