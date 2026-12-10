@@ -113,3 +113,7 @@ Assistant prompt changes the same day (live on both Jannat numbers): ages only f
 ### Update (9 Dec, later): sales fixes verified on fake guests
 
 Prompt (both Jannat numbers): the upsell now always carries its price; "pass to reception" only after dates, adults/children, room type and name are collected, and every such message must end with `[[NEED_MANAGER]]` so the chat is flagged; "дорого" always gets one concrete alternative with its price. Dashboard: chats about conferences, banquets, weddings, corporate events, groups or "N people" (N >= 10) get the tag "Мероприятие / группа" (keyword hint in `hotel_conversations.topic`) and a filter chip. Follow-up writer: one language only, New Year discount only for New Year questions, 2027 prices may change; chats flagged waiting for reception are never nudged. The follow-up workflow is still unpublished.
+
+### Update (10 Dec): closing move
+
+The Jannat prompt (both numbers) has a CLOSING MOVE rule: after quoting the price for what the guest asked about and knowing the (approximate) dates, the assistant makes ONE clear proposal to book («Хотите, оформлю заявку на эти даты?»). It replaces the generic question of that message; with no dates yet it asks for the dates first; if the guest says yes it collects adults/children (children's ages), room type and name one question at a time, then hands over; if the guest avoids it, it does not repeat the sentence but asks once what would help them decide. Tested on fake guests: price + upsell + closing question, "Да" -> details, "Подумаю" -> "цена или выбор номера?".
