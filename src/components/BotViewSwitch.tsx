@@ -1,4 +1,5 @@
 import { BOT_VIEWS, type BotView } from '@/lib/botView';
+import type { WaNumber } from '@/lib/types';
 
 interface Props {
   value: BotView;
@@ -8,13 +9,16 @@ interface Props {
   /** Radio group name; unique per instance so a second copy (the narrow-screen bar) does not share state. */
   name: string;
   className?: string;
+  /** Listed under the "Курс" option, so it is clear which numbers that bot answers on. */
+  courseNumbers?: WaNumber[];
 }
 
 /** Radio buttons at the top of the inbox: which bot's chats to show. The highlight slides to the chosen option. */
-export function BotViewSwitch({ value, onChange, counts, name, className = '' }: Props) {
+export function BotViewSwitch({ value, onChange, counts, name, className = '', courseNumbers = [] }: Props) {
   const index = Math.max(0, BOT_VIEWS.findIndex((o) => o.id === value));
   return (
-    <div role="radiogroup" aria-label="Какой бот показывать" className={`items-center rounded-lg border bg-muted p-0.5 text-xs font-semibold ${className}`}>
+    <div className={`min-w-56 flex-col ${className}`}>
+    <div role="radiogroup" aria-label="Какой бот показывать" className="rounded-lg border bg-muted p-0.5 text-xs font-semibold">
       <div className="relative grid" style={{ gridTemplateColumns: `repeat(${BOT_VIEWS.length}, minmax(0, 1fr))` }}>
         {/* the sliding highlight; it sits under the labels */}
         <span
@@ -32,6 +36,12 @@ export function BotViewSwitch({ value, onChange, counts, name, className = '' }:
           </label>
         ))}
       </div>
+    </div>
+    {courseNumbers.length > 0 && (
+      <ul aria-label="Номера бота курса" className="mt-1 w-1/2 text-center text-[11px] leading-4 tabular-nums text-muted-foreground">
+        {courseNumbers.map((n) => <li key={n.id} title={n.label} className="whitespace-nowrap">{n.display_phone ?? n.label}</li>)}
+      </ul>
+    )}
     </div>
   );
 }

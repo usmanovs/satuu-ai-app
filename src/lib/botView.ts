@@ -68,3 +68,8 @@ export function excludeOtherWorkspaces(convs: Conversation[], numbers: WaNumber[
   const hidden = new Set(numbers.filter((n) => n.workspace && n.workspace !== 'satuu').map((n) => n.id));
   return hidden.size === 0 ? convs : convs.filter((c) => !hidden.has(c.wa_number_id));
 }
+
+/** Phone numbers the course bot answers on, for the list under the "Курс" option. */
+export function courseNumbers(numbers: WaNumber[]): WaNumber[] {
+  return numbers.filter((n) => n.active && (n.product ?? 'course') === 'course' && (!n.workspace || n.workspace === 'satuu'));
+}

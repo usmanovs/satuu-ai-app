@@ -8,7 +8,7 @@ import { AnalyticsPanel } from '@/components/AnalyticsPanel';
 import { TeamPanel } from '@/components/TeamPanel';
 import { BotSettingsPanel } from '@/components/BotSettingsPanel';
 import { BotViewSwitch } from '@/components/BotViewSwitch';
-import { countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
+import { countByBot, courseNumbers, excludeOtherWorkspaces, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
 import { displayName, formatAgo, hotWaitingMin, isHotAlert, isUnread, needsManager } from '@/lib/format';
 import type { BotAlert, Conversation, InboxBackend, IntegrationStatus, Me, Member, Message, Outcome, PurchasedOption, SendInput, SendResult, WaNumber } from '@/lib/types';
 
@@ -277,7 +277,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           <p className="truncate text-xs text-muted-foreground">{showSatuu ? 'AI-ассистент в WhatsApp для бизнеса' : dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
         {showBotSwitch && view === 'inbox' && (
-          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:inline-flex" />
+          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:flex" courseNumbers={courseNumbers(numbers)} />
         )}
         <div className="ml-auto flex items-center gap-2">
           {managerCount > 0 && (
@@ -344,7 +344,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       </header>
       {showBotSwitch && view === 'inbox' && !selectedId && (
         <div className="flex justify-center border-b bg-card px-4 py-1.5 md:hidden">
-          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="inline-flex" />
+          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="flex" courseNumbers={courseNumbers(numbers)} />
         </div>
       )}
 
