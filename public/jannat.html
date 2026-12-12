@@ -222,10 +222,14 @@
   var key = readCode(location.hash);
   if (key) { try { localStorage.setItem('jk', key); } catch (e) {} }
   else { try { key = readCode(localStorage.getItem('jk')) || readCode(sessionStorage.getItem('jk')); } catch (e) {} }
-  // DEMO MODE: while the number only carries test chats, the page opens without a code, using this built-in demo key.
-  // Before real guests write: set DEMO_KEY to '' and revoke the demo key in the database; the sign-in form takes over.
-  var DEMO_KEY = 'd5144e2794d54aa2';
-  if (!key && DEMO_KEY) key = DEMO_KEY;
+  // No built-in code: everyone signs in with the password (or a private link).
+  var DEMO_KEY = '';
+  // A typed password becomes a long code on this device; the database only knows the hash of that code.
+  function passwordKey(p) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('satuu-hotel:' + p)).then(function (d) {
+      return Array.from(new Uint8Array(d)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+    });
+  }
   function forgetCode() { key = ''; try { localStorage.removeItem('jk'); sessionStorage.removeItem('jk'); } catch (e) {} }
 
 
@@ -554,21 +558,24 @@
   }
 
   function showLogin(msg) {
-    app.innerHTML = '<div class="state"><h2>Введите код доступа</h2><p>Код вам отправили вместе со ссылкой. Его нужно ввести один раз, браузер запомнит.</p>'
+    app.innerHTML = '<div class="state"><h2>Введите пароль</h2><p>Его нужно ввести один раз, браузер запомнит.</p>'
       + '<form id="login" style="margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
-      + '<input id="code" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код доступа" aria-label="Код доступа" style="background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:inherit;font-size:16px;min-width:210px;letter-spacing:.06em">'
+      + '<input id="code" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Пароль" aria-label="Пароль" style="background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 14px;font:inherit;font-size:16px;min-width:210px;letter-spacing:.06em">'
       + '<button type="submit" class="chip" style="background:var(--gold);color:#2a2318;border-color:var(--gold);font-weight:650;font-size:15px;padding:10px 20px">Войти</button></form>'
       + '<p id="loginmsg" role="alert" style="color:var(--warn);min-height:22px;margin-top:12px">' + esc(msg || '') + '</p></div>';
     document.getElementById('login').addEventListener('submit', function (e) {
       e.preventDefault();
-      var c = readCode(document.getElementById('code').value);
+      var raw = document.getElementById('code').value.trim();
       var m = document.getElementById('loginmsg');
-      if (!c) { m.textContent = 'Код состоит из цифр и букв a–f. Проверьте и попробуйте ещё раз.'; return; }
+      if (!raw) { m.textContent = 'Введите пароль.'; return; }
       m.textContent = 'Проверяем…';
-      key = c;
-      call({ action: 'overview', days: 7 }).then(function (r) {
-        if (r.status === 200) { try { localStorage.setItem('jk', c); } catch (x) {} load(); }
-        else { forgetCode(); m.textContent = 'Код не подошёл. Проверьте и попробуйте ещё раз.'; }
+      var code = readCode(raw);
+      (code ? Promise.resolve(code) : passwordKey(raw)).then(function (c) {
+        key = c;
+        return call({ action: 'overview', days: 7 }).then(function (r) {
+          if (r.status === 200) { try { localStorage.setItem('jk', c); } catch (x) {} load(); }
+          else { forgetCode(); m.textContent = 'Пароль не подошёл. Проверьте и попробуйте ещё раз.'; }
+        });
       }).catch(function () { m.textContent = 'Нет соединения. Попробуйте ещё раз.'; });
     });
     var f = document.getElementById('code'); if (f) f.focus();
