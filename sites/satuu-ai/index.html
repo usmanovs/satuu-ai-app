@@ -381,6 +381,30 @@ details[open] summary:after{transform:rotate(135deg);color:#fff;background:linea
 details.is-closing summary:after{transform:none;color:var(--em);background:linear-gradient(currentColor,currentColor) center/12px 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 12px no-repeat,var(--em-soft)}
 details p{padding:0 24px 22px;line-height:1.7}
 @media (prefers-reduced-motion:reduce){.logo i,.hero::before,.hero::after{animation:none}.card,details,summary:after{transition:none}.card:hover,details:hover{transform:none}}
+
+.best{margin-top:28px;border-radius:28px;padding:28px 18px;color:#fff;background:radial-gradient(120% 90% at 0% 0%,#12835a 0%,#0a5c40 45%,#063d2b 100%)}
+.best h3{font-size:clamp(25px,4vw,38px);line-height:1.2;font-weight:800;text-align:center;max-width:720px;margin:0 auto 10px}
+.best-sub{text-align:center;color:#c8ecdc;font-size:16px}
+.best-signs{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 28px;padding:0}
+.best-signs li{display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:14.5px;font-weight:600}
+.best-signs svg{width:17px;height:17px;flex:none;color:#7fe3b4}
+.best-grid{display:grid;gap:14px}
+.best-card{display:flex;flex-direction:column;gap:14px;background:#fff;color:var(--ink);border-radius:18px;padding:20px}
+.best-head{display:flex;align-items:center;gap:12px}
+.best-card h4{font-size:17px;font-weight:700;line-height:1.3}
+.best-ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--em-soft);color:var(--em)}
+.best-ico svg{width:22px;height:22px}
+.best-msg{background:var(--wa-bg);border-radius:12px;padding:12px}
+.best-msg span{display:block;background:#fff;border-radius:4px 12px 12px 12px;padding:9px 12px;font-size:14.5px;line-height:1.45}
+.best-msg time{display:block;margin-top:6px;font-size:12px;font-weight:600;color:var(--muted);text-align:right}
+.best-card p{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:auto}
+.best-cta{justify-content:center;text-align:center;background:var(--wa-out)}
+.best-cta h4{font-size:23px;font-weight:800}
+.best-cta p{color:var(--em-ink);margin-top:0;font-size:15.5px}
+.best-cta .btn{background:var(--em);color:#fff;white-space:normal}
+.best-note{margin-top:14px;text-align:center;font-size:12.5px;color:#a9d8c3}
+@media(min-width:620px){.best{padding:44px 32px}.best-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:960px){.best-grid{grid-template-columns:repeat(3,1fr)}}
 </style>
   <script type="application/ld+json" id="getforce-org">
       {
@@ -679,22 +703,48 @@ details p{padding:0 24px 22px;line-height:1.7}
       <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg></div><h3 data-i18n="a3_t">Розница</h3><p data-i18n="a3_d">Магазины, шоурумы, онлайн-витрины</p></div>
       <div class="card rv"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.500 6.500a4 4 0 0 0-5 5L3 18l3 3 6.500-6.500a4 4 0 0 0 5-5l-2.500 2.500-2.500-.5-.5-2.500z"/></svg></div><h3 data-i18n="a4_t">Услуги</h3><p data-i18n="a4_d">Салоны, клиники, студии, сервисные компании</p></div>
     </div>
-    <div class="grid g2 aud" style="margin-top:16px">
-      <div class="card rv"><h3 data-i18n="best_t">Больше всего пользы — там, где продажа дорогая</h3><p data-i18n="best_d">Бот особенно полезен, если у вас:</p>
-        <ul style="list-style:none;padding:0;margin:14px 0 0">
-          <li style="padding:9px 0;border-top:1px solid var(--line)" data-i18n="s_1">Одна продажа стоит дорого</li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)" data-i18n="s_2">Много клиентов пишут в WhatsApp</li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)" data-i18n="s_3">Вопросы часто повторяются</li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)" data-i18n="s_4">Без быстрого ответа клиент уходит</li>
-        </ul></div>
-      <div class="card rv"><h3 data-i18n="best_who">Кому подходит в первую очередь</h3>
-        <ul style="list-style:none;padding:0;margin:14px 0 0">
-          <li style="padding:9px 0;border-top:1px solid var(--line)"><b data-i18n="b_1t">Курсы и школы</b><br><span data-i18n="b_1d" style="color:var(--muted);font-size:15px">Дорогое обучение и много вопросов о цене, датах и программе</span></li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)"><b data-i18n="b_2t">Отели и базы отдыха</b><br><span data-i18n="b_2d" style="color:var(--muted);font-size:15px">Пишут ночью и на разных языках, спрашивают цены и даты</span></li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)"><b data-i18n="b_3t">Клиники и стоматологии</b><br><span data-i18n="b_3d" style="color:var(--muted);font-size:15px">Каждый пациент ценен, а про запись спрашивают постоянно</span></li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)"><b data-i18n="b_4t">Туры и турагентства</b><br><span data-i18n="b_4d" style="color:var(--muted);font-size:15px">Дорогие пакеты и долгая переписка перед покупкой</span></li>
-          <li style="padding:9px 0;border-top:1px solid var(--line)"><b data-i18n="b_5t">Недвижимость и автосалоны</b><br><span data-i18n="b_5d" style="color:var(--muted);font-size:15px">Очень высокая цена каждой сделки</span></li>
-        </ul></div>
+    <div class="best rv">
+      <h3 data-i18n="best_t">Чем дороже продажа, тем важнее быстрый ответ</h3>
+      <p class="best-sub" data-i18n="best_d">Бот приносит больше всего пользы, если это про вас:</p>
+      <ul class="best-signs">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="s_1">Одна продажа стоит дорого</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="s_2">Много клиентов пишут в WhatsApp</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="s_3">Вопросы часто повторяются</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-i18n="s_4">Без быстрого ответа клиент уходит</span></li>
+      </ul>
+      <div class="best-grid">
+        <article class="best-card">
+          <div class="best-head"><span class="best-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5zM6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/></svg></span><h4 data-i18n="b_1t">Курсы и школы</h4></div>
+          <div class="best-msg"><span data-i18n="b_1q">Сколько стоит обучение и когда старт?</span><time>21:15</time></div>
+          <p data-i18n="b_1d">Отвечает про цену, даты и программу, пока интерес горячий</p>
+        </article>
+        <article class="best-card">
+          <div class="best-head"><span class="best-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V6M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6M7 12.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/></svg></span><h4 data-i18n="b_2t">Отели и базы отдыха</h4></div>
+          <div class="best-msg"><span data-i18n="b_2q">Есть номер на двоих в эту субботу?</span><time>23:40</time></div>
+          <p data-i18n="b_2d">Отвечает ночью на русском и кыргызском</p>
+        </article>
+        <article class="best-card">
+          <div class="best-head"><span class="best-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/></svg></span><h4 data-i18n="b_3t">Клиники и стоматологии</h4></div>
+          <div class="best-msg"><span data-i18n="b_3q">Можно записаться на чистку зубов на завтра?</span><time>08:05</time></div>
+          <p data-i18n="b_3d">Принимает вопросы о записи, пока администратор занят</p>
+        </article>
+        <article class="best-card">
+          <div class="best-head"><span class="best-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 10.5l7 2.5 2.5 7zM10 13l5-5"/></svg></span><h4 data-i18n="b_4t">Туры и турагентства</h4></div>
+          <div class="best-msg"><span data-i18n="b_4q">Что входит в тур и сколько на двоих?</span><time>19:30</time></div>
+          <p data-i18n="b_4d">Рассказывает о пакете и не теряет клиента в долгой переписке</p>
+        </article>
+        <article class="best-card">
+          <div class="best-head"><span class="best-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5"/></svg></span><h4 data-i18n="b_5t">Недвижимость и автосалоны</h4></div>
+          <div class="best-msg"><span data-i18n="b_5q">Эта квартира ещё продаётся?</span><time>22:10</time></div>
+          <p data-i18n="b_5d">Сразу отвечает и передаёт горячего клиента менеджеру</p>
+        </article>
+        <article class="best-card best-cta">
+          <h4 data-i18n="best_cta_t">А ваш бизнес?</h4>
+          <p data-i18n="best_cta_d">Напишите нам, чем вы занимаетесь. Покажем, как бот будет отвечать вашим клиентам.</p>
+          <a class="btn" data-wa href="https://wa.me/996555493974" target="_blank" rel="noopener" data-i18n="best_cta_b">Написать в WhatsApp</a>
+        </article>
+      </div>
+      <p class="best-note" data-i18n="best_note">Вопросы на карточках приведены для примера.</p>
     </div>
   </div>
 </section>
@@ -880,7 +930,7 @@ details p{padding:0 24px 22px;line-height:1.7}
     a1_t:'Билим берүү', a1_d:'Онлайн курстар, мектептер, репетиторлор, студиялар',
     a2_t:'Туризм', a2_d:'Туристтик агенттиктер, турлар, трансферлер, конок үйлөр',
     a3_t:'Чекене соода', a3_d:'Дүкөндөр, шоурумдар, онлайн витриналар',
-    best_t:'Эң чоң пайда — сатуусу кымбат бизнеске', best_d:'Бот өзгөчө пайдалуу, эгер сизде:', s_1:'Бир сатуу кымбат турса', s_2:'WhatsApp’ка көп кардар жазса', s_3:'Суроолор көп кайталанса', s_4:'Тез жооп болбосо кардар кетип калса', best_who:'Биринчи кезекте кимдерге туура келет', b_1t:'Курстар жана мектептер', b_1d:'Кымбат окуу, баасы, күнү жана программасы боюнча көп суроо', b_2t:'Мейманканалар жана эс алуу жайлары', b_2d:'Түнкүсүн жана ар кайсы тилде жазышат, баа менен күндү сурашат', b_3t:'Клиникалар жана стоматологиялар', b_3d:'Ар бир бейтап баалуу, жазылуу боюнча дайыма сурашат', b_4t:'Турлар жана турагенттиктер', b_4d:'Кымбат пакеттер, сатып алуу алдында узак жазышуу', b_5t:'Кыймылсыз мүлк жана автосалондор', b_5d:'Ар бир келишимдин баасы өтө жогору',
+    best_t:'Сатуу канчалык кымбат болсо, тез жооп ошончолук маанилүү', best_d:'Эгер булар сизге тиешелүү болсо, бот эң чоң пайда берет:', s_1:'Бир сатуу кымбат турат', s_2:'WhatsApp’ка көп кардар жазат', s_3:'Суроолор көп кайталанат', s_4:'Тез жооп болбосо кардар кетип калат', b_1t:'Курстар жана мектептер', b_1q:'Окуу канча турат, качан башталат?', b_1d:'Кардардын кызыгуусу сууй электе баасын, күнүн жана программасын айтып берет', b_2t:'Мейманканалар жана эс алуу жайлары', b_2q:'Ушул ишембиге эки кишилик номер барбы?', b_2d:'Түнкүсүн да орусча жана кыргызча жооп берет', b_3t:'Клиникалар жана стоматологиялар', b_3q:'Эртеңге тиш тазалатууга жазылса болобу?', b_3d:'Администратор бош эмес кезде жазылуу боюнча суроолорду кабыл алат', b_4t:'Турлар жана турагенттиктер', b_4q:'Турга эмне кирет, эки кишиге канча болот?', b_4d:'Пакет жөнүндө айтып берет, узак жазышууда кардарды жоготпойт', b_5t:'Кыймылсыз мүлк жана автосалондор', b_5q:'Бул батир дагы эле сатылып жатабы?', b_5d:'Дароо жооп берип, кызыккан кардарды менеджерге өткөрөт', best_cta_t:'Сиздин бизнесчи?', best_cta_d:'Эмне менен алектенериңизди жазыңыз. Бот кардарларыңызга кандай жооп берерин көрсөтөбүз.', best_cta_b:'WhatsApp’ка жазуу', best_note:'Карточкалардагы суроолор мисал катары берилди.',
     a4_t:'Кызмат көрсөтүү', a4_d:'Салондор, клиникалар, студиялар, сервистик компаниялар',
     pl_eye:'Тарифтер', cl2_eye:'Кардарлар', cl2_h:'Биздин кардарлар', cl2_p:'WhatsApp’та кардарлар менен баарлашуу үчүн Satuu AI’ди тандаган бизнестер.', cl2_d:'Мейманканалар тармагы · Бишкек', cl2_n:'Кийинки кардар — сиздин бизнес', cl2_nd:'Жардамчы кардарларыңызга кантип жооп берерин көрсөтөбүз.', cl2_cta:'WhatsApp’та талкуулоо', prc_title:'Канча турат жана кантип төлөйсүз', prc_lead:'Төлөм эки бөлүктөн турат: башында бир жолку орнотуу жана жардамчынын иши үчүн ай сайынкы акы. Төмөндө — ар биринде эмне камтылары жана биринчи айда канча төлөйсүз.', prc_s1_k:'Бир жолу төлөйсүз', prc_s1_t:'Бир жолку орнотуу', prc_s1_d:'Эң башында: бизнесиңиз тууралуу маалыматты жүктөйбүз, WhatsApp номерин туташтырабыз, сынайбыз жана командаңызды үйрөтөбүз.', prc_s2_k:'Ар айда төлөйсүз', prc_s2_t:'Ай сайынкы акы', prc_s2_a:'$150 же $500', prc_s2_d:'Жардамчыны колдонгон убакытта: жоопторду жөндөйбүз, өзгөртүүлөрдү киргизебиз жана отчёт жөнөтөбүз. Сумма тарифке жараша.', prc_s3_k:'Биринчи ай', prc_s3_t:'Орнотуу + биринчи ай сайынкы акы', prc_s3_a:'$450 же $800', prc_s3_d:'Экинчи айдан баштап ай сайынкы акыны гана төлөйсүз. Орнотуу кайталанбайт.', prc_rec:'Сунуштайбыз', prc_mo:'айына', prc_cta:'WhatsApp’та талкуулоо', prc_p1_n:'Стандарт', prc_p1_f:'Биринчи ай: $300 орнотуу + $150 = <b>$450</b>. Андан ары — айына $150.', prc_p1_1:'Бизнесиңизге жеке ыңгайлаштыруу', prc_p1_2:'1 WhatsApp номери жана 1 жардамчы', prc_p1_3:'Иш убактысында колдоо', prc_p1_4:'Айына 2 өзгөртүүгө чейин', prc_p1_5:'Айына бир жолу кыска отчёт', prc_p2_n:'Премиум', prc_eq1:'бир жолку орнотуу', prc_eq_p:'айына $150дөн', prc_eq2:'жардамчынын иши үчүн', prc_p2_5:'Шашылыш колдоо: бир нече саатта жооп', prc_p1_b:'Бир адам же чакан команда үчүн', prc_p2_b:'Бир нече менеджер үчүн: ар бирине өз номери жана жардамчысы', prc_p2_f:'Биринчи ай: $300 орнотуу + $500 = <b>$800</b>. Андан ары — айына $500.', prc_p2_1:'«Стандарттагы» баары', prc_p2_2:'3 номерге чейин WhatsApp: ар бир менеджерге өз жардамчысы', prc_p2_3:'Айына 4 өзгөртүүгө чейин', prc_p2_4:'Жума сайын отчёт', prc_roi_t:'Бул сиз үчүн актайбы?', prc_roi_d:'Бир сатуудан канча киреше аларыңызды жазыңыз — тариф актануусу үчүн айына канча кошумча сатуу керек экенин көрөсүз.', prc_roi_l:'Бир сатуудан киреше, $', prc_roi_std:'Стандарт, айына $150', prc_roi_prem:'Премиум, айына $500', prc_roi_u:'кошумча сатуу айына', prc_roi_u2:'кошумча сатуу айына', prc_roi_n:'Бул арифметика, натыйжага убада эмес: жардамчы тезирээк жооп берип, кардарларды жоготпоого жардам берет, бирок сатуулардын саны бизнесиңизден көз каранды. Бир жолку орнотуусуз.',  cl_label:'Биздин кардар', cl_desc:'мейманканалар тармагы, Бишкек', pl_title:'Бизнесиңизге AI жардамчыны туташтырыңыз',
     pl_lead:'Биз жардамчыны продуктуларыңызга жана кардарлардын көп берген суроолоруна ыңгайлаштырабыз, сиз менен чогуу сынайбыз жана ар айда колдойбуз. Төмөндөн тарифти тандаңыз.',
