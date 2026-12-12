@@ -376,6 +376,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
             <ChatPanel
               key={selected.id}
               conv={selected} messages={messages} integration={integration} now={now}
+              templateAllowed={(numbers.find((n) => n.id === selected.wa_number_id)?.product ?? 'course') === 'course'}
               pendingAction={pending[selected.id]} actionError={actionError[selected.id]}
               onTakeover={() => runAction(selected.id, 'takeover')}
               onResume={() => runAction(selected.id, 'resume')}

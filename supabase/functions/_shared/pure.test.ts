@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { bearerToken, classifyN8nResponse, HttpError, isWithinServiceWindow, mapDbError, parseTimestamp, sha256Hex } from './pure';
+import { bearerToken, classifyN8nResponse, HttpError, isWithinServiceWindow, mapDbError, parseTimestamp, pickFollowup, sha256Hex } from './pure';
 
 describe('classifyN8nResponse: what may be shown as sent, failed, or unknown', () => {
   test('2xx is accepted (not delivered)', () => expect(classifyN8nResponse({ httpStatus: 200 })).toEqual({ status: 'accepted' }));
@@ -47,5 +47,13 @@ describe('misc', () => {
     expect(bearerToken('Basic abc')).toBeNull();
     expect(bearerToken(null)).toBeNull();
     expect(await sha256Hex('test-key-A')).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe('pickFollowup', () => {
+  test('follows the customer language and uses a clean first name only', () => {
+    expect(pickFollowup('Салам, курс канча турат?', 'Айгерим Асанова')).toEqual({ name: 'followup_2_ky', language: 'ky_KG', firstName: 'Айгерим' });
+    expect(pickFollowup('Сколько стоит курс?', '+996 555 12 34')).toEqual({ name: 'followup_2_ru', language: 'ru', firstName: 'дорогой клиент' });
+    expect(pickFollowup(null, null)).toEqual({ name: 'followup_2_en', language: 'en', firstName: 'there' });
   });
 });

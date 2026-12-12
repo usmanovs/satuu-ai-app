@@ -5,7 +5,7 @@
 import {
   admin, errorResponse, HttpError, json, preflight, readJson, requireManager, rpc,
 } from '../_shared/lib.ts';
-import { classifyN8nResponse, optStr, reqStr } from '../_shared/pure.ts';
+import { classifyN8nResponse, optStr, pickFollowup, reqStr } from '../_shared/pure.ts';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SEND_TIMEOUT_MS = 10_000;
@@ -27,12 +27,9 @@ function setupLink(req: Request, props: { hashed_token?: string } | undefined, t
 function config() {
   const url = Deno.env.get('N8N_SEND_WEBHOOK_URL') ?? '';
   const secret = Deno.env.get('N8N_SEND_WEBHOOK_SECRET') ?? '';
-  const template = Deno.env.get('WA_TEMPLATE_NAME') ?? '';
   return {
-    url, secret, template,
-    templateLang: Deno.env.get('WA_TEMPLATE_LANG') ?? 'ru',
+    url, secret,
     sendConfigured: url.startsWith('https://') && secret.length > 0,
-    templateConfigured: template.length > 0,
   };
 }
 
@@ -49,7 +46,7 @@ Deno.serve(async (req) => {
         .select('last_ai_check_at, last_ingest_at').eq('id', businessId).single();
       return json({
         send_configured: cfg.sendConfigured,
-        template_configured: cfg.templateConfigured,
+        template_configured: true, // the follow-up_2 templates are approved; see pickFollowup
         last_ai_check_at: data?.last_ai_check_at ?? null,
         last_ingest_at: data?.last_ingest_at ?? null,
       });
@@ -194,19 +191,32 @@ Deno.serve(async (req) => {
       if (!cfg.sendConfigured) {
         throw new HttpError(503, 'not_connected', 'Не подключено: отправка через n8n не настроена.');
       }
-      if (useTemplate && !cfg.templateConfigured) {
-        throw new HttpError(503, 'template_not_configured', 'Не подключено: шаблон WhatsApp не настроен.');
-      }
 
       // backend permission check: a manager may only reply in a chat assigned to them
       await rpc('assert_conversation_access', { p_business: businessId, p_user: userId, p_conversation: conversationId });
+
+      // The template is chosen here, never by the browser: it is about the course, so course numbers only.
+      let template: ReturnType<typeof pickFollowup> | null = null;
+      if (useTemplate) {
+        const { data: conv } = await admin().from('conversations')
+          .select('contacts(display_name), wa_numbers(product)').eq('business_id', businessId).eq('id', conversationId).single();
+        const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
+        const product = one<{ product: string | null }>(conv?.wa_numbers)?.product ?? 'course';
+        if (!conv || product !== 'course') {
+          throw new HttpError(503, 'template_not_configured', 'Для этого бота шаблон не настроен.');
+        }
+        const { data: last } = await admin().from('messages').select('body')
+          .eq('business_id', businessId).eq('conversation_id', conversationId).eq('sender_role', 'customer')
+          .order('message_timestamp', { ascending: false }).limit(1).maybeSingle();
+        template = pickFollowup(last?.body ?? null, one<{ display_name: string | null }>(conv.contacts)?.display_name ?? null);
+      }
 
       const created = await rpc<{ created: boolean; message: Record<string, unknown>; wa_id: string }>(
         'create_human_message',
         {
           p_business: businessId, p_conversation: conversationId, p_user: userId,
           p_idempotency_key: key, p_text: optStr(body, 'text'),
-          p_use_template: useTemplate, p_template_name: cfg.template || null,
+          p_use_template: useTemplate, p_template_name: template?.name ?? null,
         },
       );
 
@@ -234,7 +244,7 @@ Deno.serve(async (req) => {
             to: created.wa_id,
             type: useTemplate ? 'template' : 'text',
             text: useTemplate ? null : created.message.body,
-            template: useTemplate ? { name: cfg.template, language: cfg.templateLang } : null,
+            template: template ? { name: template.name, language: template.language, first_name: template.firstName } : null,
             requested_by: userId,
             requested_at: new Date().toISOString(),
           }),
