@@ -55,5 +55,6 @@ describe('pickFollowup', () => {
     expect(pickFollowup('Салам, курс канча турат?', 'Айгерим Асанова')).toEqual({ name: 'followup_2_ky', language: 'ky_KG', firstName: 'Айгерим' });
     expect(pickFollowup('Сколько стоит курс?', '+996 555 12 34')).toEqual({ name: 'followup_2_ru', language: 'ru', firstName: 'дорогой клиент' });
     expect(pickFollowup(null, null)).toEqual({ name: 'followup_2_en', language: 'en', firstName: 'there' });
+    expect(pickFollowup('Сколько стоит бот?', 'Азамат', 'salesbot')).toEqual({ name: 'satuu_followup_ru', language: 'ru', firstName: 'Азамат' });
   });
 });

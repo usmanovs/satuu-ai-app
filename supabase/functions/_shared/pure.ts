@@ -121,13 +121,13 @@ export function classifyN8nResponse(r: { httpStatus: number } | { networkError: 
   return { status: 'failed', errorCode: `n8n_http_${s}`, errorMessage: `n8n отклонил запрос (HTTP ${s})` };
 }
 
-/** The approved follow-up template, in the language of the customer's last message, with their first name. */
-export function pickFollowup(lastText: string | null, displayName: string | null): { name: string; language: string; firstName: string } {
+/** The bot's own follow-up template, in the language of the customer's last message, with their first name. */
+export function pickFollowup(lastText: string | null, displayName: string | null, product: 'course' | 'salesbot' = 'course'): { name: string; language: string; firstName: string } {
   const t = lastText ?? '';
   const lang = /[ңөүҢӨҮ]/.test(t) || /(канча|кандай|рахмат|салам|мага|менде)/i.test(t) ? 'ky' : /[а-яёА-ЯЁ]/.test(t) ? 'ru' : 'en';
   // use the name only when the whole display name is a clean personal name (no digits, quotes, company words)
   const full = (displayName ?? '').trim();
   const clean = /^[A-Za-zА-Яа-яЁёҢңӨөҮү'-]{2,20}( [A-Za-zА-Яа-яЁёҢңӨөҮү'-]{2,20})?$/.test(full);
   const fallback = { ky: 'кардар', ru: 'дорогой клиент', en: 'there' }[lang];
-  return { name: `followup_2_${lang}`, language: lang === 'ky' ? 'ky_KG' : lang, firstName: clean ? full.split(' ')[0] : fallback };
+  return { name: `${product === 'salesbot' ? 'satuu_followup' : 'followup_2'}_${lang}`, language: lang === 'ky' ? 'ky_KG' : lang, firstName: clean ? full.split(' ')[0] : fallback };
 }

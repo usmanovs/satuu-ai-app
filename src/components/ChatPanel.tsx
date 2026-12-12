@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/input';
 import { MessageBubble } from '@/components/MessageBubble';
 import { LeadBadge, stateTone } from '@/components/ConversationList';
 import { displayName, formatAgo, LOST_REASON_LABEL, memberName, PURCHASED_OPTION_LABEL, formatDay, inServiceWindow, newIdempotencyKey, sameDay, STATE_LABEL, windowRemaining } from '@/lib/format';
-import type { Conversation, IntegrationStatus, LostReason, Member, Message, Outcome, PurchasedOption, Role, SendInput, SendResult } from '@/lib/types';
+import type { Conversation, IntegrationStatus, LostReason, Member, Message, Outcome, PurchasedOption, Role, SendInput, SendResult, Product } from '@/lib/types';
 
 interface Props {
   conv: Conversation;
@@ -28,14 +28,14 @@ interface Props {
   outcomeBusy: boolean;
   outcomeError: string | undefined;
   onBack: () => void;
-  /** The only template is the course follow-up, so other bots' chats keep the button off. */
-  templateAllowed: boolean;
+  /** Which follow-up the button sends: the one of the bot that owns this chat's number. */
+  templateTopic: Product;
 }
 
 type Notice = { tone: 'error' | 'warn'; text: string };
 interface Attempt { key: string; text: string; template: boolean }
 
-export function ChatPanel({ conv, messages, integration, now, pendingAction, actionError, onTakeover, onResume, onSend, role, members, onAssign, onOutcome, onOption, onLostReason, outcomeBusy, outcomeError, onBack, templateAllowed }: Props) {
+export function ChatPanel({ conv, messages, integration, now, pendingAction, actionError, onTakeover, onResume, onSend, role, members, onAssign, onOutcome, onOption, onLostReason, outcomeBusy, outcomeError, onBack, templateTopic }: Props) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState<Attempt | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null); // kept only after an ambiguous network failure
@@ -72,7 +72,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
   const handling = conv.state === 'human_handling';
   const inWindow = inServiceWindow(conv.last_inbound_at, now);
   const sendConnected = integration?.send_configured === true;
-  const templateConnected = integration?.template_configured === true && templateAllowed;
+  const templateConnected = integration?.template_configured === true;
   const aiChecked = integration?.last_ai_check_at ?? null;
 
   async function doSend(template: boolean) {
@@ -313,7 +313,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
             <p>Свободный текст отправить нельзя: клиент писал {conv.last_inbound_at ? formatAgo(conv.last_inbound_at, now) : 'давно'}. Допустим только одобренный шаблон WhatsApp.</p>
             <Button size="sm" className="mt-2" onClick={() => doSend(true)} disabled={!templateConnected || !!sending}>
               {sending?.template ? <Loader2 className="animate-spin" /> : <Send />}
-              {templateConnected ? 'Отправить напоминание о курсе' : 'Не подключено: шаблон не настроен'}
+              {templateConnected ? templateTopic === 'course' ? 'Отправить напоминание о курсе' : 'Отправить напоминание о Satuu AI' : 'Не подключено: шаблон не настроен'}
             </Button>
           </div>
         )}

@@ -174,6 +174,12 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
     setSelectedId(null); // the open chat may belong to the other bot
     setNumberFilter('all'); // the chosen number may belong to the other bot
   }, []);
+  // Picking a course number under the switch also brings up the course chats.
+  const pickNumber = useCallback((id: string) => {
+    if (botView !== 'course') setBotView('course');
+    setNumberFilter(id);
+    setSelectedId(null);
+  }, [botView, setBotView]);
   const viewConvs = useMemo(() => (convs === null ? null : filterByBot(convs, numbers, activeBotView)), [convs, numbers, activeBotView]);
   const botCounts = useMemo(() => countByBot(convs ?? [], numbers), [convs, numbers]);
 
@@ -277,7 +283,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           <p className="truncate text-xs text-muted-foreground">{showSatuu ? 'AI-ассистент в WhatsApp для бизнеса' : dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
         {showBotSwitch && view === 'inbox' && (
-          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:flex" courseNumbers={courseNumbers(numbers)} />
+          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:flex" courseNumbers={courseNumbers(numbers)} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
         )}
         <div className="ml-auto flex items-center gap-2">
           {managerCount > 0 && (
@@ -344,7 +350,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       </header>
       {showBotSwitch && view === 'inbox' && !selectedId && (
         <div className="flex justify-center border-b bg-card px-4 py-1.5 md:hidden">
-          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="flex" courseNumbers={courseNumbers(numbers)} />
+          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="flex" courseNumbers={courseNumbers(numbers)} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
         </div>
       )}
 
@@ -368,7 +374,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
             filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} now={now}
             sortByLead={sortByLead} onSortByLead={setSortByLead}
             members={members} numbers={numbers} canFilterByAssignee={me !== null && me.role !== 'manager'} assignee={assignee} onAssignee={setAssignee}
-            numberFilter={numberFilter} onNumberFilter={setNumberFilter}
+            numberFilter={numberFilter}
           />
         </div>
         <section className={`${selectedId ? 'block' : 'hidden md:block'} h-full min-h-0`}>
@@ -376,7 +382,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
             <ChatPanel
               key={selected.id}
               conv={selected} messages={messages} integration={integration} now={now}
-              templateAllowed={(numbers.find((n) => n.id === selected.wa_number_id)?.product ?? 'course') === 'course'}
+              templateTopic={numbers.find((n) => n.id === selected.wa_number_id)?.product ?? 'course'}
               pendingAction={pending[selected.id]} actionError={actionError[selected.id]}
               onTakeover={() => runAction(selected.id, 'takeover')}
               onResume={() => runAction(selected.id, 'resume')}

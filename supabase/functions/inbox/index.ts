@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
         .select('last_ai_check_at, last_ingest_at').eq('id', businessId).single();
       return json({
         send_configured: cfg.sendConfigured,
-        template_configured: true, // the follow-up_2 templates are approved; see pickFollowup
+        template_configured: true, // each bot has its own follow-up templates; see pickFollowup
         last_ai_check_at: data?.last_ai_check_at ?? null,
         last_ingest_at: data?.last_ingest_at ?? null,
       });
@@ -195,20 +195,19 @@ Deno.serve(async (req) => {
       // backend permission check: a manager may only reply in a chat assigned to them
       await rpc('assert_conversation_access', { p_business: businessId, p_user: userId, p_conversation: conversationId });
 
-      // The template is chosen here, never by the browser: it is about the course, so course numbers only.
+      // The template is chosen here, never by the browser, and matches the bot that owns the chat's number.
       let template: ReturnType<typeof pickFollowup> | null = null;
       if (useTemplate) {
         const { data: conv } = await admin().from('conversations')
           .select('contacts(display_name), wa_numbers(product)').eq('business_id', businessId).eq('id', conversationId).single();
         const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
         const product = one<{ product: string | null }>(conv?.wa_numbers)?.product ?? 'course';
-        if (!conv || product !== 'course') {
-          throw new HttpError(503, 'template_not_configured', 'Для этого бота шаблон не настроен.');
-        }
+        if (!conv) throw new HttpError(404, 'not_found', 'Диалог не найден.');
         const { data: last } = await admin().from('messages').select('body')
           .eq('business_id', businessId).eq('conversation_id', conversationId).eq('sender_role', 'customer')
           .order('message_timestamp', { ascending: false }).limit(1).maybeSingle();
-        template = pickFollowup(last?.body ?? null, one<{ display_name: string | null }>(conv.contacts)?.display_name ?? null);
+        template = pickFollowup(last?.body ?? null, one<{ display_name: string | null }>(conv.contacts)?.display_name ?? null,
+          product === 'salesbot' ? 'salesbot' : 'course');
       }
 
       const created = await rpc<{ created: boolean; message: Record<string, unknown>; wa_id: string }>(

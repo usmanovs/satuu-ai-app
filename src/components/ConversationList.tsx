@@ -57,12 +57,11 @@ interface Props {
   canFilterByAssignee: boolean;
   assignee: string;
   onAssignee: (v: string) => void;
-  /** owner/director only, when there is more than one number: filter by the WhatsApp number a chat is on ('all' | wa_number id) */
+  /** owner/director only: show one WhatsApp number's chats ('all' | wa_number id); picked under the bot switch */
   numberFilter: string;
-  onNumberFilter: (v: string) => void;
 }
 
-export function ConversationList({ conversations, loadError, selectedId, onSelect, filter, onFilter, query, onQuery, now, sortByLead, onSortByLead, members, numbers, canFilterByAssignee, assignee, numberFilter, onNumberFilter }: Props) {
+export function ConversationList({ conversations, loadError, selectedId, onSelect, filter, onFilter, query, onQuery, now, sortByLead, onSortByLead, members, numbers, canFilterByAssignee, assignee, numberFilter }: Props) {
   const all = conversations ?? [];
   // The number badge and the number filter only appear when the list shown really mixes several numbers.
   // In the Satuu AI view everything comes from one number, so naming it on every chat would be noise.
@@ -102,18 +101,6 @@ export function ConversationList({ conversations, loadError, selectedId, onSelec
           >
             <ArrowDownWideNarrow className="size-3.5" />По вероятности покупки
           </button>
-          {showNumbers && (
-            <select
-              value={numberFilter}
-              onChange={(e) => onNumberFilter(e.target.value)}
-              aria-label="Фильтр по номеру WhatsApp"
-              title="Показать диалоги одного номера WhatsApp"
-              className="h-7 min-w-0 max-w-[55%] truncate rounded-md border bg-card px-2 text-xs font-medium"
-            >
-              <option value="all">Все номера</option>
-              {numbers.filter((n) => all.some((c) => c.wa_number_id === n.id)).map((n) => <option key={n.id} value={n.id}>{n.label}</option>)}
-            </select>
-          )}
         </div>
         <div className="flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Фильтр по статусу">
           {FILTERS.map((f) => (
