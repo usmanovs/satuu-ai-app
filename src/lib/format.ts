@@ -31,6 +31,10 @@ export function isInstagram(c: Pick<Conversation, 'contacts'>): boolean {
   return c.contacts.wa_id.startsWith('ig:');
 }
 
+export function channelOf(c: Pick<Conversation, 'contacts'>): 'whatsapp' | 'instagram' {
+  return isInstagram(c) ? 'instagram' : 'whatsapp';
+}
+
 export function displayName(c: Pick<Conversation, 'contacts'>): string {
   const n = c.contacts.display_name?.trim();
   return n || (isInstagram(c) ? 'Instagram' : `+${c.contacts.wa_id}`);

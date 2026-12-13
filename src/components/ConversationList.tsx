@@ -3,8 +3,9 @@ import { ArrowDownWideNarrow, Search, UserCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
-import { previewText, displayName, formatListTime, formatWait, hotWaitingMin, isHotAlert, isUnread, memberName, needsManager, needsOutcome, STATE_LABEL, unreadBadge } from '@/lib/format';
+import { previewText, channelOf, isInstagram, displayName, formatListTime, formatWait, hotWaitingMin, isHotAlert, isUnread, memberName, needsManager, needsOutcome, STATE_LABEL, unreadBadge } from '@/lib/format';
 import type { Conversation, ConvState, LeadLabel, Member, WaNumber } from '@/lib/types';
+import { ChannelIcon } from '@/components/ChannelIcon';
 
 export type Filter = 'all' | 'needs_manager' | 'no_outcome' | ConvState;
 
@@ -153,7 +154,7 @@ export function ConversationList({ conversations, loadError, selectedId, onSelec
                   aria-current={selectedId === c.id}
                   className={cn('flex w-full items-start gap-3 border-b px-3 py-3 text-left transition-colors hover:bg-muted/70', c.outcome === 'won' && 'border-l-4 border-l-emerald-500 bg-emerald-500/10', selectedId === c.id && 'bg-accent hover:bg-accent')}
                 >
-                  <span className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{initials(name)}</span>
+                  <span className="relative mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-muted text-sm font-semibold text-muted-foreground">{initials(name)}<ChannelIcon channel={channelOf(c)} className="absolute -bottom-0.5 -right-1 size-[18px] ring-2 ring-card" /></span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
                       <span className="flex min-w-0 items-center gap-1.5">
@@ -180,7 +181,7 @@ export function ConversationList({ conversations, loadError, selectedId, onSelec
                       <span className={cn('truncate text-[13px]', unread ? 'text-foreground' : 'text-muted-foreground')}>{previewText(c.last_message_preview)}</span>
                       {unread && <span className="ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none text-primary-foreground" aria-label={`Непрочитано: ${unreadBadge(c)}`}>{unreadBadge(c)}</span>}
                     </span>
-                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">{waiting !== null && <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold', waiting >= 15 ? 'border-red-300 bg-red-50 text-red-800' : 'border-orange-300 bg-orange-50 text-orange-800')} title="Горячий лид ждёт человека: напишите или отправьте голосовое">⏱ ждёт {formatWait(waiting)}</span>}{needsOutcome(c, now) && <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700" title="Клиент молчит 3+ дня. Отметьте итог: купил или не купит, и причину">📝 Итог не отмечен</span>}{needsManager(c) && <span className="manager-flag inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-800" title={c.manager_needed_reason ?? 'AI просит подключить менеджера'}><span className="wave" role="img" aria-label="Нужен менеджер">🙋</span>Нужен менеджер</span>}{showNumbers && <span className="text-[11px] text-muted-foreground" title="Номер WhatsApp, на который написал клиент">☎ {numbers.find((n) => n.id === c.wa_number_id)?.label ?? '—'}</span>}</span>
+                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5 empty:hidden">{waiting !== null && <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold', waiting >= 15 ? 'border-red-300 bg-red-50 text-red-800' : 'border-orange-300 bg-orange-50 text-orange-800')} title="Горячий лид ждёт человека: напишите или отправьте голосовое">⏱ ждёт {formatWait(waiting)}</span>}{needsOutcome(c, now) && <span className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-slate-700" title="Клиент молчит 3+ дня. Отметьте итог: купил или не купит, и причину">📝 Итог не отмечен</span>}{needsManager(c) && <span className="manager-flag inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2 py-0.5 text-[11px] font-bold text-violet-800" title={c.manager_needed_reason ?? 'AI просит подключить менеджера'}><span className="wave" role="img" aria-label="Нужен менеджер">🙋</span>Нужен менеджер</span>}{showNumbers && <span className="text-[11px] text-muted-foreground" title="Номер или аккаунт, на который написал клиент">{isInstagram(c) ? '' : '☎ '}{numbers.find((n) => n.id === c.wa_number_id)?.label ?? '—'}</span>}</span>
                   </span>
                 </button>
               </li>

@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/input';
 import { MessageBubble } from '@/components/MessageBubble';
 import { LeadBadge, stateTone } from '@/components/ConversationList';
-import { displayName, isInstagram, formatAgo, LOST_REASON_LABEL, memberName, PURCHASED_OPTION_LABEL, formatDay, inServiceWindow, newIdempotencyKey, sameDay, STATE_LABEL, windowRemaining } from '@/lib/format';
+import { channelOf, displayName, isInstagram, formatAgo, LOST_REASON_LABEL, memberName, PURCHASED_OPTION_LABEL, formatDay, inServiceWindow, newIdempotencyKey, sameDay, STATE_LABEL, windowRemaining } from '@/lib/format';
 import type { Conversation, IntegrationStatus, LostReason, Member, Message, Outcome, PurchasedOption, Role, SendInput, SendResult, Product } from '@/lib/types';
+import { ChannelIcon } from '@/components/ChannelIcon';
 
 interface Props {
   conv: Conversation;
@@ -127,11 +128,12 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
         <Button variant="ghost" size="sm" className="-ml-1 h-10 gap-1 px-2 md:hidden" onClick={onBack} aria-label="Назад к списку"><ArrowLeft className="size-5" /><span className="text-sm">Назад</span></Button>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
+            <ChannelIcon channel={channelOf(conv)} className="size-[18px]" />
             <h2 className="truncate text-[15px] font-semibold">{displayName(conv)}</h2>
             <Badge tone={stateTone[conv.state]}>{STATE_LABEL[conv.state]}</Badge>
             <LeadBadge c={conv} />
           </div>
-          <p className="truncate text-xs text-muted-foreground">{(() => { const k = countryOf(conv.contacts.wa_id); return k ? <span title={k.name} aria-label={k.name} className="mr-1">{k.flag}</span> : null; })()}{instagram ? 'Instagram' : `+${conv.contacts.wa_id}`}</p>
+          <p className="truncate text-xs text-muted-foreground">{(() => { const k = countryOf(conv.contacts.wa_id); return k ? <span title={k.name} aria-label={k.name} className="mr-1">{k.flag}</span> : null; })()}{instagram ? 'Instagram' : `WhatsApp · +${conv.contacts.wa_id}`}</p>
         </div>
         <div className="flex w-full shrink-0 gap-2 sm:w-auto [&>button]:min-w-0 [&>button]:flex-1 sm:[&>button]:flex-none">
           {!instagram && (

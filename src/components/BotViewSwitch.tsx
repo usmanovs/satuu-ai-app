@@ -1,5 +1,6 @@
 import { BOT_VIEWS, type BotView } from '@/lib/botView';
 import type { WaNumber } from '@/lib/types';
+import { ChannelIcon } from '@/components/ChannelIcon';
 
 interface Props {
   value: BotView;
@@ -53,6 +54,7 @@ export function BotViewSwitch({ value, onChange, counts, name, className = '', c
                 title={on ? 'Показать все номера' : `Только диалоги: ${n.label}`}
                 className={`cursor-pointer whitespace-nowrap rounded-full border px-2 transition-colors ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-transparent text-muted-foreground underline decoration-dotted underline-offset-2 hover:bg-muted hover:text-foreground'}`}
               >
+                <ChannelIcon channel={n.display_phone?.startsWith('@') ? 'instagram' : 'whatsapp'} className="mr-1 size-3 align-[-2px]" />
                 {n.display_phone ?? n.label}
               </button>
             </li>
