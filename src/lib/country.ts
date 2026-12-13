@@ -35,6 +35,7 @@ export function countryFlag(cc: string): string {
 
 /** { flag, name } for a number, or null when the dialling code is unknown. */
 export function countryOf(waId: string): { flag: string; name: string } | null {
+  if (waId.startsWith('ig:')) return null;
   const cc = countryCode(waId);
   if (!cc) return null;
   let name = cc;

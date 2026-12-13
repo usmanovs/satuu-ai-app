@@ -11,6 +11,9 @@ interface FnResponse { status: number; json: any }
  * Reads go straight to Postgres under row-level security. Every write goes through the `inbox`
  * Edge Function, which derives the business and manager identity from the session token.
  */
+/** Automatic test chats (99900..., or ig:99900... for Instagram) are never shown. */
+const isTestContact = (waId?: string) => !!waId && waId.replace(/^ig:/, '').startsWith('99900');
+
 export function createLiveBackend(supabase: SupabaseClient, functionsBaseUrl: string, anonKey: string): InboxBackend {
   registerMediaResolver(async (path) => {
     const { data } = await supabase.storage.from('chat-media').createSignedUrl(path, 3600);
@@ -61,7 +64,7 @@ export function createLiveBackend(supabase: SupabaseClient, functionsBaseUrl: st
         .limit(200);
       if (error) throw new Error(error.message);
       // chats created by the automatic regression tests (numbers 99900...) are never shown
-      const convs = ((data ?? []) as unknown as Conversation[]).filter((c) => !c.contacts?.wa_id?.startsWith('99900'));
+      const convs = ((data ?? []) as unknown as Conversation[]).filter((c) => !isTestContact(c.contacts?.wa_id));
       // unread badge numbers: customer messages newer than the manager's last read time (best effort; the list works without them)
       try {
         const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
@@ -151,7 +154,7 @@ export function createLiveBackend(supabase: SupabaseClient, functionsBaseUrl: st
       if (error) throw new Error(error.message);
       const out: Record<string, number> = {};
       for (const r of (data ?? []) as unknown as { lost_reason: string | null; contacts: { wa_id: string } | null }[]) {
-        if (r.contacts?.wa_id?.startsWith('99900')) continue;
+        if (isTestContact(r.contacts?.wa_id)) continue;
         const k = r.lost_reason ?? 'none';
         out[k] = (out[k] ?? 0) + 1;
       }

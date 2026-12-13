@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/input';
 import { MessageBubble } from '@/components/MessageBubble';
 import { LeadBadge, stateTone } from '@/components/ConversationList';
-import { displayName, formatAgo, LOST_REASON_LABEL, memberName, PURCHASED_OPTION_LABEL, formatDay, inServiceWindow, newIdempotencyKey, sameDay, STATE_LABEL, windowRemaining } from '@/lib/format';
+import { displayName, isInstagram, formatAgo, LOST_REASON_LABEL, memberName, PURCHASED_OPTION_LABEL, formatDay, inServiceWindow, newIdempotencyKey, sameDay, STATE_LABEL, windowRemaining } from '@/lib/format';
 import type { Conversation, IntegrationStatus, LostReason, Member, Message, Outcome, PurchasedOption, Role, SendInput, SendResult, Product } from '@/lib/types';
 
 interface Props {
@@ -70,6 +70,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
 
   const phoneDigits = conv.contacts.wa_id.replace(/\D/g, '');
   const handling = conv.state === 'human_handling';
+  const instagram = isInstagram(conv);
   const inWindow = inServiceWindow(conv.last_inbound_at, now);
   const sendConnected = integration?.send_configured === true;
   const templateConnected = integration?.template_configured === true;
@@ -111,7 +112,8 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
   let prevDay: number | null = null;
 
   let composerLock: string | null = null;
-  if (!handling) composerLock = 'Чтобы ответить клиенту, сначала нажмите «Взять диалог».';
+  if (instagram) composerLock = 'Это чат из Instagram: отвечайте в приложении Instagram. После вашего ответа AI в этом чате остановится.';
+  else if (!handling) composerLock = 'Чтобы ответить клиенту, сначала нажмите «Взять диалог».';
   else if (!sendConnected) composerLock = 'Не подключено: отправка через n8n не настроена.';
 
   const pauseNote =
@@ -129,17 +131,19 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
             <Badge tone={stateTone[conv.state]}>{STATE_LABEL[conv.state]}</Badge>
             <LeadBadge c={conv} />
           </div>
-          <p className="truncate text-xs text-muted-foreground">{(() => { const k = countryOf(conv.contacts.wa_id); return k ? <span title={k.name} aria-label={k.name} className="mr-1">{k.flag}</span> : null; })()}+{conv.contacts.wa_id}</p>
+          <p className="truncate text-xs text-muted-foreground">{(() => { const k = countryOf(conv.contacts.wa_id); return k ? <span title={k.name} aria-label={k.name} className="mr-1">{k.flag}</span> : null; })()}{instagram ? 'Instagram' : `+${conv.contacts.wa_id}`}</p>
         </div>
         <div className="flex w-full shrink-0 gap-2 sm:w-auto [&>button]:min-w-0 [&>button]:flex-1 sm:[&>button]:flex-none">
-          <a
-            href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer"
-            title="Откроется чат в WhatsApp: нажмите там на значок звонка"
-            aria-label="Позвонить в WhatsApp"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-md border bg-background text-sm font-medium hover:bg-muted sm:h-8 sm:w-auto sm:px-3"
-          >
-            <Phone className="size-4" /><span className="hidden sm:inline">Позвонить в WhatsApp</span>
-          </a>
+          {!instagram && (
+            <a
+              href={`https://wa.me/${phoneDigits}`} target="_blank" rel="noopener noreferrer"
+              title="Откроется чат в WhatsApp: нажмите там на значок звонка"
+              aria-label="Позвонить в WhatsApp"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center gap-1.5 rounded-md border bg-background text-sm font-medium hover:bg-muted sm:h-8 sm:w-auto sm:px-3"
+            >
+              <Phone className="size-4" /><span className="hidden sm:inline">Позвонить в WhatsApp</span>
+            </a>
+          )}
           {conv.state !== 'ai_active' && (
             <Button
               variant={confirmResume ? 'destructive' : handling ? 'default' : 'outline'} size="sm" className="h-10 sm:h-8"
@@ -307,7 +311,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
           </div>
         )}
 
-        {handling && sendConnected && !inWindow && (
+        {handling && !instagram && sendConnected && !inWindow && (
           <div className="mb-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
             <p className="font-medium">Окно 24 часа закрыто</p>
             <p>Свободный текст отправить нельзя: клиент писал {conv.last_inbound_at ? formatAgo(conv.last_inbound_at, now) : 'давно'}. Допустим только одобренный шаблон WhatsApp.</p>
@@ -317,7 +321,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
             </Button>
           </div>
         )}
-        {handling && sendConnected && inWindow && (
+        {handling && !instagram && sendConnected && inWindow && (
           <p className="mb-1.5 text-[11px] text-muted-foreground">Свободный ответ доступен ещё {windowRemaining(conv.last_inbound_at, now)}</p>
         )}
 
@@ -326,7 +330,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
             value={text} onChange={(e) => setText(e.target.value)} rows={3}
             className="min-h-[5.5rem] rounded-xl px-3.5 text-base md:min-h-[4.25rem] md:text-sm"
             disabled={!!composerLock || !inWindow || !!sending}
-            placeholder={composerLock ?? (inWindow ? 'Ответ клиенту от имени менеджера' : 'Окно закрыто — только шаблон')}
+            placeholder={instagram ? 'Отвечайте в приложении Instagram' : composerLock ?? (inWindow ? 'Ответ клиенту от имени менеджера' : 'Окно закрыто — только шаблон')}
             aria-label="Ответ клиенту"
             maxLength={4096}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void doSend(false); } }}

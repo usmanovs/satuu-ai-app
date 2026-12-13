@@ -26,9 +26,14 @@ export const STATE_LABEL: Record<ConvState, string> = {
   human_handling: 'У менеджера',
 };
 
+/** Instagram chats are stored with contacts.wa_id = 'ig:<id>': there is no phone number behind them. */
+export function isInstagram(c: Pick<Conversation, 'contacts'>): boolean {
+  return c.contacts.wa_id.startsWith('ig:');
+}
+
 export function displayName(c: Pick<Conversation, 'contacts'>): string {
   const n = c.contacts.display_name?.trim();
-  return n || `+${c.contacts.wa_id}`;
+  return n || (isInstagram(c) ? 'Instagram' : `+${c.contacts.wa_id}`);
 }
 
 /** A lead that is ready to buy and still open: shown with the glowing fire. Matches the 80+ alert threshold. */
