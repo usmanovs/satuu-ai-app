@@ -1,0 +1,17 @@
+# Satuu AI
+
+> AI assistant that answers a business's customers on WhatsApp in Russian and Kyrgyz. Built for online courses and schools and other small businesses in Kyrgyzstan. Set up individually; the business needs no technical skills. Satuu AI is registered with Meta as a Tech Provider and connects through the official WhatsApp Business Platform.
+
+## What it does
+- Answers questions about products, prices, dates and programmes from information the business provides.
+- Understands voice messages.
+- Hands the conversation to a person when needed; managers see all chats in a shared inbox and can take over.
+- Can send a payment QR code or link; a person on the team confirms the payment.
+- Can pass contacts and outcomes to a CRM through its API or webhooks.
+- Instagram Direct is in testing and not yet offered to customers.
+
+## Limits
+The assistant does not take payments by itself and does not guarantee sales. If asked directly, it says it is an automated assistant.
+
+## Contact
+Request a demo from the page: https://aisatuu.getforce.org/
