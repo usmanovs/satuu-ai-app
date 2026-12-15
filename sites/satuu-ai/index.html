@@ -415,6 +415,37 @@ details p{padding:0 24px 22px;line-height:1.7}
 .best-note{margin-top:14px;text-align:center;font-size:12.5px;color:#a9d8c3}
 @media(min-width:620px){.best{padding:44px 32px}.best-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:960px){.best-grid{grid-template-columns:repeat(3,1fr)}}
+
+/* talk-to-the-bot hint under hero buttons */
+.bot-hint{margin-top:12px;font-size:14px;color:var(--muted)}
+/* official-platform points in the Meta block */
+.tp-pts{display:grid;gap:10px;max-width:760px;margin:26px auto 0;text-align:left}
+@media(min-width:860px){.tp-pts{grid-template-columns:repeat(3,1fr)}}
+.tp-pts li{list-style:none;display:flex;gap:10px;align-items:flex-start;background:#f4f8ff;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:500}
+.tp-pts svg{width:18px;height:18px;flex:none;margin-top:2px;color:#0866ff}
+/* message flow diagram */
+.flow{display:grid;gap:10px;margin-top:48px;align-items:stretch}
+@media(min-width:860px){.flow{grid-template-columns:1fr 36px 1fr 36px 1fr;gap:12px;align-items:center}}
+.flow-n{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px;box-shadow:var(--shadow);height:100%}
+.flow-n b{display:block;font-size:16px;margin-bottom:4px}
+.flow-n span{color:var(--muted);font-size:14px}
+.flow-n.ai{border-color:var(--em);background:var(--em-soft)}
+.flow-a{display:grid;place-items:center;color:var(--em)}
+.flow-a svg{width:26px;height:26px;transform:rotate(90deg)}
+@media(min-width:860px){.flow-a svg{transform:none}}
+.flow-cap{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+/* what you need to start */
+.start{margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:28px;display:grid;gap:28px}
+@media(min-width:860px){.start{grid-template-columns:1.5fr 1fr;padding:36px}}
+.start h3{font-size:22px;margin-bottom:14px}
+.start ul{list-style:none;display:grid;gap:12px}
+.start li{display:flex;gap:10px;align-items:flex-start}
+.start li svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--em)}
+.start-time{background:var(--em-soft);border-radius:18px;padding:22px}
+.start-time b{display:block;font-size:34px;font-weight:800;color:var(--em-ink);line-height:1.1;margin-bottom:8px}
+.start-time p{color:var(--ink);font-size:15px}
+/* Meta fees note under pricing */
+.pr-fees{max-width:760px;margin:14px auto 24px;text-align:center;font-size:14px;color:var(--muted)}
 </style>
   <script type="application/ld+json" id="getforce-org">
       {
@@ -544,6 +575,46 @@ details p{padding:0 24px 22px;line-height:1.7}
     "@type": "Answer",
     "text": "Пока мы подключаем клиентам WhatsApp. Instagram Direct уже настроен и проходит тестирование на нашем аккаунте, а для клиентов включим его после проверки Meta."
    }
+  },
+  {
+   "@type": "Question",
+   "name": "Это официальное подключение WhatsApp?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Да. Satuu AI зарегистрирован в Meta как Tech Provider и подключает ассистента через официальную платформу WhatsApp Business (Cloud API). Мы не используем WhatsApp Web, QR-коды или неофициальные программы, из-за которых номера блокируют чаще. Правила WhatsApp при этом действуют для всех, поэтому мы не обещаем, что номер никогда не заблокируют, а помогаем их соблюдать."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Кому принадлежат номер и аккаунт WhatsApp?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Вам. Номер, аккаунт WhatsApp Business и аккаунт Meta Business оформлены на ваш бизнес. Мы получаем только тот доступ, который нужен ассистенту, и вы можете отозвать его в настройках Meta."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Есть ли плата Meta за сообщения?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Да, Meta берёт плату за некоторые сообщения WhatsApp. Она не входит в наш тариф и считается по тарифам Meta. Ответы клиентам, которые написали вам сами, обычно бесплатны; платными бывают в основном сообщения по шаблону, например напоминания и рассылки. Перед запуском расскажем, какие сообщения будут в вашем случае."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Что нужно для запуска и сколько это занимает?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Нужны номер для WhatsApp, аккаунт Meta Business (если его нет, поможем создать) и информация о ваших продуктах, ценах и частых вопросах. Запуск занимает от 7 дней: настраиваем ассистента, проверяем ответы вместе с вами и подключаем номер через Meta. Если Meta проверяет номер дольше, срок может вырасти."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Нужен ли Twilio или другой посредник?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Нет. Мы подключаем номер напрямую через официальный WhatsApp Cloud API от Meta, без посредников и их отдельных платежей."
+   }
   }
  ]
 }
@@ -590,8 +661,12 @@ details p{padding:0 24px 22px;line-height:1.7}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20l1.6-4.6A8.5 8.5 0 1 1 9 18.6z"/></svg>
           <span data-i18n="cta_demo">Показать на моём курсе</span>
         </a>
-        <a class="btn btn-s" href="#demo" data-i18n="cta_how">Посмотреть, как работает</a>
+        <a class="btn btn-s" data-wa-bot href="https://wa.me/996555493974" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3v3M7 9h10a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3zM9 14h.01M15 14h.01"/></svg>
+          <span data-i18n="cta_bot">Спросить нашего AI</span>
+        </a>
       </div>
+      <p class="bot-hint"><span data-i18n="cta_bot_hint">Напишите нам в WhatsApp: ответит наш AI-ассистент, сам и в любое время. Так он будет отвечать вашим клиентам.</span> <a href="#demo" style="color:var(--em);font-weight:600;white-space:nowrap" data-i18n="cta_how">Посмотреть, как работает</a></p>
       <div class="trust">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="trust1">Русский и кыргызский</span></span>
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="trust2">Без технических навыков</span></span>
@@ -628,6 +703,11 @@ details p{padding:0 24px 22px;line-height:1.7}
       <div data-i18n="tp_tag" style="display:inline-block;background:#e7f0ff;color:#0a4fb8;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase">Официальная платформа WhatsApp Business</div>
       <h2 data-i18n="tp_title" style="margin:16px auto 12px">Satuu AI — технологический провайдер Meta</h2>
       <p data-i18n="tp" style="max-width:640px;margin:0 auto;color:var(--muted);font-size:17px">Мы зарегистрированы в Meta как Tech Provider и подключаем бота через официальную платформу WhatsApp Business.</p>
+      <ul class="tp-pts">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="tp_p1">Официальный WhatsApp Business API. Не WhatsApp Web, не QR-коды и не неофициальные программы</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="tp_p2">Номер и аккаунт WhatsApp Business остаются вашими</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="tp_p3">Мы получаем только тот доступ, который нужен ассистенту, и вы можете его отозвать</span></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -683,6 +763,28 @@ details p{padding:0 24px 22px;line-height:1.7}
       <div class="step rv"><div class="n">1</div><h3 data-i18n="s1_t">Расскажите о бизнесе и продуктах</h3><p data-i18n="s1_d">Поделитесь описанием, ценами и частыми вопросами клиентов — в удобном для вас формате.</p></div>
       <div class="step rv"><div class="n">2</div><h3 data-i18n="s2_t">Мы настраиваем вашего WhatsApp-ассистента</h3><p data-i18n="s2_d">Готовим ответы под ваш бизнес и проверяем их вместе с вами.</p></div>
       <div class="step rv"><div class="n">3</div><h3 data-i18n="s3_t">Клиенты задают вопросы и получают нужные ответы</h3><p data-i18n="s3_d">Ассистент отвечает по вашим данным и подсказывает клиенту следующий шаг.</p></div>
+    </div>
+    <div class="flow rv" role="img" aria-label="Клиент пишет в WhatsApp, AI-ассистент отвечает, горячий клиент передаётся менеджеру и в CRM">
+      <div class="flow-n"><b data-i18n="fl1_t">Клиент пишет в WhatsApp</b><span data-i18n="fl1_d">Текстом или голосовым, днём или ночью</span></div>
+      <div class="flow-a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+      <div class="flow-n ai"><b data-i18n="fl2_t">AI-ассистент отвечает</b><span data-i18n="fl2_d">По вашим ценам и условиям, на русском или кыргызском</span></div>
+      <div class="flow-a" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></div>
+      <div class="flow-n"><b data-i18n="fl3_t">Менеджер и CRM</b><span data-i18n="fl3_d">Горячий клиент и вся переписка у вашего менеджера, данные в вашей CRM</span></div>
+    </div>
+    <p class="flow-cap" data-i18n="fl_cap">Клиент просит человека или вопрос сложный: AI останавливается и передаёт диалог менеджеру.</p>
+    <div class="start rv">
+      <div>
+        <h3 data-i18n="st_title">Что нужно для запуска</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="st1">Номер для WhatsApp: текущий или новый. Заранее проверим, можно ли подключить ваш номер</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="st2">Аккаунт Meta Business. Если его нет, поможем создать</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span data-i18n="st3">Информация о бизнесе: продукты, цены, условия и частые вопросы клиентов</span></li>
+        </ul>
+      </div>
+      <div class="start-time">
+        <b data-i18n="st_time">от 7 дней</b>
+        <p data-i18n="st_time_d">От ваших материалов до первых ответов клиентам: настраиваем ассистента, проверяем ответы вместе с вами и подключаем номер через Meta. Если Meta проверяет номер дольше, срок может вырасти.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -886,6 +988,7 @@ details p{padding:0 24px 22px;line-height:1.7}
       </article>
     </div>
     <div class="pr-guar rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-i18n="pl4">Гарантия: если за первые 14 дней ассистент не отвечает корректно на вопросы ваших клиентов — вернём оплату</span></div>
+    <p class="pr-fees rv" data-i18n="prc_fees">Плата Meta за сообщения WhatsApp не входит в тариф и считается по тарифам Meta. Ответы клиентам, которые написали вам сами, обычно бесплатны; платными бывают в основном сообщения по шаблону, например напоминания и рассылки.</p>
     <div class="pr-roi rv">
       <div class="pr-roi-h"><b data-i18n="prc_roi_t">Окупится ли это для вас?</b><span data-i18n="prc_roi_d">Укажите, сколько вы зарабатываете с одной продажи, и посмотрите, сколько дополнительных продаж в месяц нужно, чтобы тариф окупился.</span></div>
       <label class="pr-roi-in"><span data-i18n="prc_roi_l">Доход с одной продажи, $</span><input id="roi-avg" type="number" min="1" step="1" value="100" inputmode="numeric"></label>
@@ -916,6 +1019,11 @@ details p{padding:0 24px 22px;line-height:1.7}
       <details><summary data-i18n="q7">Поймёт ли клиент, что ему отвечает AI?</summary><p data-i18n="a7">Ассистент пишет естественно и по-человечески, но не выдаёт себя за человека. Если клиент спросит напрямую, он честно ответит, что это автоматический помощник, и предложит связаться с сотрудником.</p></details>
       <details><summary data-i18n="q8">Можно ли дать каждому менеджеру отдельный номер и своего ассистента?</summary><p data-i18n="a8">Да. Каждому менеджеру — свой номер WhatsApp и свой ассистент с его именем, стилем и направлением. Диалоги этого менеджера видит только он и директор. Каждый номер подключается через Meta и проверяется отдельно, поэтому подключаем по очереди.</p></details>
       <details><summary data-i18n="q10">Работает ли ассистент в Instagram?</summary><p data-i18n="a10">Пока мы подключаем клиентам WhatsApp. Instagram Direct уже настроен и проходит тестирование на нашем аккаунте, а для клиентов включим его после проверки Meta.</p></details>
+      <details><summary data-i18n="q11">Это официальное подключение WhatsApp?</summary><p data-i18n="a11">Да. Satuu AI зарегистрирован в Meta как Tech Provider и подключает ассистента через официальную платформу WhatsApp Business (Cloud API). Мы не используем WhatsApp Web, QR-коды или неофициальные программы, из-за которых номера блокируют чаще. Правила WhatsApp при этом действуют для всех, поэтому мы не обещаем, что номер никогда не заблокируют, а помогаем их соблюдать.</p></details>
+      <details><summary data-i18n="q12">Кому принадлежат номер и аккаунт WhatsApp?</summary><p data-i18n="a12">Вам. Номер, аккаунт WhatsApp Business и аккаунт Meta Business оформлены на ваш бизнес. Мы получаем только тот доступ, который нужен ассистенту, и вы можете отозвать его в настройках Meta.</p></details>
+      <details><summary data-i18n="q13">Есть ли плата Meta за сообщения?</summary><p data-i18n="a13">Да, Meta берёт плату за некоторые сообщения WhatsApp. Она не входит в наш тариф и считается по тарифам Meta. Ответы клиентам, которые написали вам сами, обычно бесплатны; платными бывают в основном сообщения по шаблону, например напоминания и рассылки. Перед запуском расскажем, какие сообщения будут в вашем случае.</p></details>
+      <details><summary data-i18n="q14">Что нужно для запуска и сколько это занимает?</summary><p data-i18n="a14">Нужны номер для WhatsApp, аккаунт Meta Business (если его нет, поможем создать) и информация о ваших продуктах, ценах и частых вопросах. Запуск занимает от 7 дней: настраиваем ассистента, проверяем ответы вместе с вами и подключаем номер через Meta. Если Meta проверяет номер дольше, срок может вырасти.</p></details>
+      <details><summary data-i18n="q15">Нужен ли Twilio или другой посредник?</summary><p data-i18n="a15">Нет. Мы подключаем номер напрямую через официальный WhatsApp Cloud API от Meta, без посредников и их отдельных платежей.</p></details>
     </div>
   </div>
 </section>
@@ -958,6 +1066,10 @@ details p{padding:0 24px 22px;line-height:1.7}
     ru: 'Здравствуйте! Хочу демо AI-продавца для моего бизнеса.',
     ky: 'Саламатсызбы! Бизнесим үчүн WhatsApp AI жардамчысынын демосун көргүм келет.'
   };
+  var BOT_MSG = {
+    ru: 'Здравствуйте! Хочу задать вопрос вашему AI-ассистенту.',
+    ky: 'Саламатсызбы! AI жардамчыңызга суроо бергим келет.'
+  };
   var TITLE = {
     ru: 'Satuu AI — AI-ассистент в WhatsApp для бизнеса в Кыргызстане',
     ky: 'Satuu AI — Кыргызстандагы бизнес үчүн WhatsApp AI жардамчысы'
@@ -965,6 +1077,35 @@ details p{padding:0 24px 22px;line-height:1.7}
 
   /* Kyrgyz translations. Russian text is read from the markup itself. */
   var KY = {
+    cta_bot:'Биздин AI’ден сураңыз',
+    cta_bot_hint:'Бизге WhatsApp’ка жазыңыз: биздин AI жардамчы өзү, каалаган убакта жооп берет. Сиздин кардарларыңызга да ушундай жооп берет.',
+    tp_p1:'Расмий WhatsApp Business API. WhatsApp Web эмес, QR-код эмес жана расмий эмес программалар эмес',
+    tp_p2:'Номер жана WhatsApp Business аккаунту сиздики бойдон калат',
+    tp_p3:'Биз жардамчыга керектүү гана жеткиликтүүлүктү алабыз, аны каалаган убакта жокко чыгара аласыз',
+    fl1_t:'Кардар WhatsApp’ка жазат',
+    fl1_d:'Текст же үн билдирүү менен, күндүз же түнкүсүн',
+    fl2_t:'AI жардамчы жооп берет',
+    fl2_d:'Сиздин баалар жана шарттар боюнча, орусча же кыргызча',
+    fl3_t:'Менеджер жана CRM',
+    fl3_d:'Ысык кардар жана бүт жазышуу менеджериңизде, маалыматтар CRM’иңизде',
+    fl_cap:'Кардар адамды сураса же суроо татаал болсо: AI токтоп, диалогду менеджерге өткөрүп берет.',
+    st_title:'Баштоо үчүн эмне керек',
+    st1:'WhatsApp үчүн номер: учурдагы же жаңы. Номериңизди туташтырууга болорун алдын ала текшеребиз',
+    st2:'Meta Business аккаунту. Эгер жок болсо, түзүүгө жардам беребиз',
+    st3:'Бизнес жөнүндө маалымат: продуктулар, баалар, шарттар жана кардарлардын көп берген суроолору',
+    st_time:'7 күндөн баштап',
+    st_time_d:'Сиздин материалдардан кардарларга биринчи жоопко чейин: жардамчыны ыңгайлаштырабыз, жоопторду сиз менен бирге текшеребиз жана номерди Meta аркылуу туташтырабыз. Meta номерди узагыраак текшерсе, мөөнөт узарышы мүмкүн.',
+    prc_fees:'WhatsApp билдирүүлөрү үчүн Meta’нын төлөмү тарифке кирбейт жана Meta’нын тарифтери боюнча эсептелет. Сизге өздөрү жазган кардарларга жооптор адатта акысыз; акы көбүнчө шаблон боюнча билдирүүлөр үчүн алынат, мисалы, эскертүүлөр жана таратмалар.',
+    q11:'Бул WhatsApp’тын расмий туташуусубу?',
+    a11:'Ооба. Satuu AI Meta’да Tech Provider катары катталган жана жардамчыны WhatsApp Business расмий платформасы (Cloud API) аркылуу туташтырат. Биз WhatsApp Web, QR-коддорду же расмий эмес программаларды колдонбойбуз, алардан улам номерлер көбүрөөк бөгөттөлөт. Ошол эле учурда WhatsApp’тын эрежелери баарына бирдей, ошондуктан номер эч качан бөгөттөлбөйт деп убада бербейбиз, бирок эрежелерди сактоого жардам беребиз.',
+    q12:'Номер жана WhatsApp аккаунту кимге таандык?',
+    a12:'Сизге. Номер, WhatsApp Business аккаунту жана Meta Business аккаунту сиздин бизнесиңиздин атына катталат. Биз жардамчыга керектүү гана жеткиликтүүлүктү алабыз, аны Meta жөндөөлөрүнөн каалаган убакта жокко чыгара аласыз.',
+    q13:'Билдирүүлөр үчүн Meta акы алабы?',
+    a13:'Ооба, Meta WhatsApp’тагы айрым билдирүүлөр үчүн акы алат. Ал биздин тарифке кирбейт жана Meta’нын тарифтери боюнча эсептелет. Сизге өздөрү жазган кардарларга жооптор адатта акысыз; акы көбүнчө шаблон боюнча билдирүүлөр үчүн алынат, мисалы, эскертүүлөр жана таратмалар. Баштоодон мурун сиздин учурда кандай билдирүүлөр болорун айтып беребиз.',
+    q14:'Баштоо үчүн эмне керек жана канча убакыт кетет?',
+    a14:'WhatsApp үчүн номер, Meta Business аккаунту (жок болсо, түзүүгө жардам беребиз) жана продуктуларыңыз, бааларыңыз, көп берилген суроолор жөнүндө маалымат керек. Баштоо 7 күндөн тартып созулат: жардамчыны ыңгайлаштырабыз, жоопторду сиз менен бирге текшеребиз жана номерди Meta аркылуу туташтырабыз. Meta номерди узагыраак текшерсе, мөөнөт узарышы мүмкүн.',
+    q15:'Twilio же башка ортомчу керекпи?',
+    a15:'Жок. Номерди түздөн-түз Meta’нын расмий WhatsApp Cloud API аркылуу туташтырабыз, ортомчусуз жана алардын өзүнчө төлөмдөрүсүз.',
     nav_how:'Кантип иштейт', nav_demo:'Мисал', nav_for:'Кимдер үчүн', nav_price:'Тарифтер', nav_faq:'Суроолор',
     cta_demo:'Менин курсумда көрсөтүңүз', cta_how:'Кантип иштээрин көрүү',
     badge:'Эрте жеткиликтүүлүк · жеке ыңгайлаштыруу',
@@ -1161,6 +1302,8 @@ details p{padding:0 24px 22px;line-height:1.7}
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.lang === l); });
     var href = WA + '?text=' + encodeURIComponent(MSG[l]);
     document.querySelectorAll('[data-wa]').forEach(function(a){ a.href = href; });
+    var botHref = WA + '?text=' + encodeURIComponent(BOT_MSG[l]);
+    document.querySelectorAll('[data-wa-bot]').forEach(function(a){ a.href = botHref; });
     try{ localStorage.setItem('satuu-lang', l); }catch(e){}
     renderTabs(); resetDemo();
   }
