@@ -69,14 +69,16 @@ export function excludeOtherWorkspaces(convs: Conversation[], numbers: WaNumber[
   return hidden.size === 0 ? convs : convs.filter((c) => !hidden.has(c.wa_number_id));
 }
 
-/** Short tags shown in brackets after a number in the list under the switch. Keyed by Meta phone_number_id. */
+/** Short tags shown in brackets after a number in the list under the switch. Keyed by the phone's digits. */
 const NUMBER_TAGS: Record<string, string> = {
-  '1464154476788690': 'main', // +996 555 493 974
-  '1463995843472310': 'Bermet', // +996 506 808 826
+  '996555493974': 'main', // Satuu AI
+  '996506808826': 'Bermet', // Satuu AI
+  '996700264555': 'main', // course
 };
 
 export function numberTag(n: WaNumber): string | undefined {
-  return NUMBER_TAGS[n.phone_number_id];
+  const digits = (n.display_phone ?? '').replace(/\D/g, '');
+  return digits ? NUMBER_TAGS[digits] : undefined;
 }
 
 /** Phone numbers a bot answers on, for the list under its option on the switch. */
