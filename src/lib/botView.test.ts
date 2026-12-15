@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { BOT_VIEWS, botNumbers, countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
+import { BOT_VIEWS, botNumbers, numberTag, countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
 import type { Conversation, WaNumber } from './types';
 
 const num = (id: string, product?: WaNumber['product']): WaNumber => ({
@@ -103,5 +103,13 @@ describe('numbers under each option', () => {
     const list: WaNumber[] = [num('off', 'salesbot'), { ...num('hotel', 'salesbot'), workspace: 'jannat' } as WaNumber, num('on', 'salesbot')];
     list[0].active = false;
     expect(botNumbers(list, 'salesbot').map((n) => n.id)).toEqual(['on']);
+  });
+});
+
+describe('number tags', () => {
+  test('+996 555 493 974 is main, +996 506 808 826 is Bermet, others have none', () => {
+    expect(numberTag(num('1464154476788690', 'salesbot'))).toBe('main');
+    expect(numberTag(num('1463995843472310', 'salesbot'))).toBe('Bermet');
+    expect(numberTag(num('n-other', 'salesbot'))).toBeUndefined();
   });
 });
