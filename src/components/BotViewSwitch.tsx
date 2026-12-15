@@ -1,4 +1,4 @@
-import { BOT_VIEWS, type BotView } from '@/lib/botView';
+import { BOT_VIEWS, numberTag, type BotView } from '@/lib/botView';
 import type { WaNumber } from '@/lib/types';
 import { ChannelIcon } from '@/components/ChannelIcon';
 
@@ -58,6 +58,7 @@ export function BotViewSwitch({ value, onChange, counts, name, className = '', n
                   >
                     <ChannelIcon channel={n.display_phone?.startsWith('@') ? 'instagram' : 'whatsapp'} className="mr-1 size-3 align-[-2px]" />
                     {n.display_phone ?? n.label}
+                    {numberTag(n) && <span className="ml-1 opacity-80">({numberTag(n)})</span>}
                   </button>
                 </li>
               );

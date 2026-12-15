@@ -69,6 +69,16 @@ export function excludeOtherWorkspaces(convs: Conversation[], numbers: WaNumber[
   return hidden.size === 0 ? convs : convs.filter((c) => !hidden.has(c.wa_number_id));
 }
 
+/** Short tags shown in brackets after a number in the list under the switch. Keyed by Meta phone_number_id. */
+const NUMBER_TAGS: Record<string, string> = {
+  '1464154476788690': 'main', // +996 555 493 974
+  '1463995843472310': 'Bermet', // +996 506 808 826
+};
+
+export function numberTag(n: WaNumber): string | undefined {
+  return NUMBER_TAGS[n.phone_number_id];
+}
+
 /** Phone numbers a bot answers on, for the list under its option on the switch. */
 export function botNumbers(numbers: WaNumber[], product: Product): WaNumber[] {
   return numbers.filter((n) => n.active && (n.product ?? 'course') === product && (!n.workspace || n.workspace === 'satuu'));
