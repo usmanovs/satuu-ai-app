@@ -461,7 +461,7 @@
         "operation": "send",
         "phoneNumberId": "={{ $(\"Is Message\").item.json.phone_number_id ?? $(\"WhatsApp Trigger\").item.json.metadata?.phone_number_id }}",
         "recipientPhoneNumber": "={{ $(\"Is Message\").item.json.sender_id }}",
-        "textBody": "={{ String($(\"Ad Greeting Reply\").isExecuted ? $(\"Ad Greeting Reply\").item.json.output : ($(\"AI Down Fallback\").isExecuted ? $(\"AI Down Fallback\").item.json.output : $(\"Sales AI Agent\").item.json.output)).replace(/\\[\\[(PAY_QR|NEED_MANAGER|VIDEO:[a-z-]+)\\]\\]/g, \"\").trim() }}",
+        "textBody": "={{ String($(\"Ad Greeting Reply\").isExecuted ? $(\"Ad Greeting Reply\").item.json.output : ($(\"AI Down Fallback\").isExecuted ? $(\"AI Down Fallback\").item.json.output : $(\"Sales AI Agent\").item.json.output)).replace(/\\[\\[(PAY_QR|NEED_MANAGER_NOW|NEED_MANAGER|VIDEO:[a-z-]+)\\]\\]/g, \"\").trim() }}",
         "additionalFields": {
           "previewUrl": true
         }
@@ -492,7 +492,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ business_id: $vars.SATUU_BUSINESS_ID, sender: \"ai\", sender_id: $(\"Is Message\").item.json.sender_id, phone_number_id: $(\"Is Message\").item.json.phone_number_id, provider_message_id: $json.messages?.[0]?.id, type: \"text\", text: String($(\"Ad Greeting Reply\").isExecuted ? $(\"Ad Greeting Reply\").item.json.output : ($(\"AI Down Fallback\").isExecuted ? $(\"AI Down Fallback\").item.json.output : $(\"Sales AI Agent\").item.json.output)).replace(/\\[\\[(PAY_QR|NEED_MANAGER|VIDEO:[a-z-]+)\\]\\]/g, \"\").trim(), timestamp: $now.toUTC().toISO(), status: \"accepted\" }) }}",
+        "jsonBody": "={{ JSON.stringify({ business_id: $vars.SATUU_BUSINESS_ID, sender: \"ai\", sender_id: $(\"Is Message\").item.json.sender_id, phone_number_id: $(\"Is Message\").item.json.phone_number_id, provider_message_id: $json.messages?.[0]?.id, type: \"text\", text: String($(\"Ad Greeting Reply\").isExecuted ? $(\"Ad Greeting Reply\").item.json.output : ($(\"AI Down Fallback\").isExecuted ? $(\"AI Down Fallback\").item.json.output : $(\"Sales AI Agent\").item.json.output)).replace(/\\[\\[(PAY_QR|NEED_MANAGER_NOW|NEED_MANAGER|VIDEO:[a-z-]+)\\]\\]/g, \"\").trim(), timestamp: $now.toUTC().toISO(), status: \"accepted\" }) }}",
         "options": {}
       },
       "id": "26a632ac-b630-4d2d-a565-eb31acbb2ad4",
@@ -1085,7 +1085,7 @@
           "conditions": [
             {
               "id": "has-manager-marker",
-              "leftValue": "={{ (() => { const out = String($(\"Sales AI Agent\").isExecuted ? $(\"Sales AI Agent\").item.json.output : \"\"); if (!out.includes(\"[[NEED_MANAGER]]\")) return false; const m = String($(\"Is Message\").item.json.text || \"\").trim(); const keep = /росси|russia|жалоб|возврат|вернит|refund|скидк|рассроч|инвойс|счёт|счет|\\?/i; const ack = /^[\\s\\p{P}\\p{S}]*(а+\\s*)?(ок|окей|ok|okay|ооба|макул|жакшы|рахмат|спасибо|да|ага|хорошо|понятно|ладно|good|thanks|thx|👍|🙏)[\\s\\p{P}\\p{S}]*$/iu; return !(ack.test(m) || (m.length <= 25 && !keep.test(m))); })() }}",
+              "leftValue": "={{ (() => { const out = String($(\"Sales AI Agent\").isExecuted ? $(\"Sales AI Agent\").item.json.output : \"\"); if (out.includes(\"[[NEED_MANAGER_NOW]]\")) return true; if (!out.includes(\"[[NEED_MANAGER]]\")) return false; const m = String($(\"Is Message\").item.json.text || \"\").trim(); const keep = /росси|russia|жалоб|возврат|вернит|refund|скидк|рассроч|инвойс|счёт|счет|\\?/i; const ack = /^[\\s\\p{P}\\p{S}]*(а+\\s*)?(ок|окей|ok|okay|ооба|макул|жакшы|рахмат|спасибо|да|ага|хорошо|понятно|ладно|good|thanks|thx|👍|🙏)[\\s\\p{P}\\p{S}]*$/iu; return !(ack.test(m) || (m.length <= 25 && !keep.test(m))); })() }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
