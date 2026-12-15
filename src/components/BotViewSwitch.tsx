@@ -10,15 +10,15 @@ interface Props {
   /** Radio group name; unique per instance so a second copy (the narrow-screen bar) does not share state. */
   name: string;
   className?: string;
-  /** Listed under the "Курс" option, so it is clear which numbers that bot answers on. */
-  courseNumbers?: WaNumber[];
+  /** Numbers listed under each option, so it is clear which numbers each bot answers on. */
+  numbersByBot?: Partial<Record<Exclude<BotView, 'all'>, WaNumber[]>>;
   /** The number whose chats are shown ('all' = no number picked); clicking a listed number picks it. */
   selectedNumber?: string;
-  onSelectNumber?: (id: string) => void;
+  onSelectNumber?: (id: string, bot: Exclude<BotView, 'all'>) => void;
 }
 
 /** Radio buttons at the top of the inbox: which bot's chats to show. The highlight slides to the chosen option. */
-export function BotViewSwitch({ value, onChange, counts, name, className = '', courseNumbers = [], selectedNumber = 'all', onSelectNumber }: Props) {
+export function BotViewSwitch({ value, onChange, counts, name, className = '', numbersByBot = {}, selectedNumber = 'all', onSelectNumber }: Props) {
   const index = Math.max(0, BOT_VIEWS.findIndex((o) => o.id === value));
   return (
     <div className={`min-w-56 flex-col ${className}`}>
@@ -41,26 +41,30 @@ export function BotViewSwitch({ value, onChange, counts, name, className = '', c
         ))}
       </div>
     </div>
-    {courseNumbers.length > 0 && (
-      <ul aria-label="Номера бота курса" className="mt-1 flex w-1/2 flex-col items-center gap-0.5 text-[11px] leading-4 tabular-nums">
-        {courseNumbers.map((n) => {
-          const on = selectedNumber === n.id;
-          return (
-            <li key={n.id}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => onSelectNumber?.(on ? 'all' : n.id)}
-                title={on ? 'Показать все номера' : `Только диалоги: ${n.label}`}
-                className={`cursor-pointer whitespace-nowrap rounded-full border px-2 transition-colors ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-transparent text-muted-foreground underline decoration-dotted underline-offset-2 hover:bg-muted hover:text-foreground'}`}
-              >
-                <ChannelIcon channel={n.display_phone?.startsWith('@') ? 'instagram' : 'whatsapp'} className="mr-1 size-3 align-[-2px]" />
-                {n.display_phone ?? n.label}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+    {BOT_VIEWS.some((o) => (numbersByBot[o.id]?.length ?? 0) > 0) && (
+      <div className="mt-1 grid" style={{ gridTemplateColumns: `repeat(${BOT_VIEWS.length}, minmax(0, 1fr))` }}>
+        {BOT_VIEWS.map((o) => (
+          <ul key={o.id} aria-label={`Номера: ${o.label}`} className="flex flex-col items-center gap-0.5 text-[11px] leading-4 tabular-nums">
+            {(numbersByBot[o.id] ?? []).map((n) => {
+              const on = selectedNumber === n.id;
+              return (
+                <li key={n.id}>
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => onSelectNumber?.(on ? 'all' : n.id, o.id)}
+                    title={on ? 'Показать все номера' : `Только диалоги: ${n.label}`}
+                    className={`cursor-pointer whitespace-nowrap rounded-full border px-2 transition-colors ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-transparent text-muted-foreground underline decoration-dotted underline-offset-2 hover:bg-muted hover:text-foreground'}`}
+                  >
+                    <ChannelIcon channel={n.display_phone?.startsWith('@') ? 'instagram' : 'whatsapp'} className="mr-1 size-3 align-[-2px]" />
+                    {n.display_phone ?? n.label}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
     )}
     </div>
   );
