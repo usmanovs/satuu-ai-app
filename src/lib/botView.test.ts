@@ -107,9 +107,12 @@ describe('numbers under each option', () => {
 });
 
 describe('number tags', () => {
-  test('+996 555 493 974 is main, +996 506 808 826 is Bermet, others have none', () => {
-    expect(numberTag(num('1464154476788690', 'salesbot'))).toBe('main');
-    expect(numberTag(num('1463995843472310', 'salesbot'))).toBe('Bermet');
-    expect(numberTag(num('n-other', 'salesbot'))).toBeUndefined();
+  const phone = (display_phone: string | null) => ({ ...num('x'), display_phone });
+  test('main and Bermet numbers are tagged, others are not', () => {
+    expect(numberTag(phone('+996 555 493 974'))).toBe('main');
+    expect(numberTag(phone('+996 506 808 826'))).toBe('Bermet');
+    expect(numberTag(phone('+996700264555'))).toBe('main');
+    expect(numberTag(phone('+996 555 000 000'))).toBeUndefined();
+    expect(numberTag(phone(null))).toBeUndefined();
   });
 });
