@@ -8,7 +8,7 @@ import { AnalyticsPanel } from '@/components/AnalyticsPanel';
 import { TeamPanel } from '@/components/TeamPanel';
 import { BotSettingsPanel } from '@/components/BotSettingsPanel';
 import { BotViewSwitch } from '@/components/BotViewSwitch';
-import { countByBot, courseNumbers, excludeOtherWorkspaces, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
+import { botNumbers, countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, readBotView, saveBotView, type BotView } from '@/lib/botView';
 import { displayName, formatAgo, hotWaitingMin, isHotAlert, isUnread, needsManager } from '@/lib/format';
 import type { BotAlert, Conversation, InboxBackend, IntegrationStatus, Me, Member, Message, Outcome, PurchasedOption, SendInput, SendResult, WaNumber } from '@/lib/types';
 
@@ -174,13 +174,14 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
     setSelectedId(null); // the open chat may belong to the other bot
     setNumberFilter('all'); // the chosen number may belong to the other bot
   }, []);
-  // Picking a course number under the switch also brings up the course chats.
-  const pickNumber = useCallback((id: string) => {
-    if (botView !== 'course') setBotView('course');
+  // Picking a number under the switch also brings up the chats of that number's bot.
+  const pickNumber = useCallback((id: string, bot: Exclude<BotView, 'all'>) => {
+    if (botView !== bot) setBotView(bot);
     setNumberFilter(id);
     setSelectedId(null);
   }, [botView, setBotView]);
   const viewConvs = useMemo(() => (convs === null ? null : filterByBot(convs, numbers, activeBotView)), [convs, numbers, activeBotView]);
+  const numbersByBot = useMemo(() => ({ course: botNumbers(numbers, 'course'), salesbot: botNumbers(numbers, 'salesbot') }), [numbers]);
   const botCounts = useMemo(() => countByBot(convs ?? [], numbers), [convs, numbers]);
 
   // opening a chat loads history and marks it read. Reading never changes the AI state.
@@ -283,7 +284,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           <p className="truncate text-xs text-muted-foreground">{showSatuu ? 'AI-ассистент в WhatsApp для бизнеса' : dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
         {showBotSwitch && view === 'inbox' && (
-          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:flex" courseNumbers={courseNumbers(numbers)} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
+          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:flex" numbersByBot={numbersByBot} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
         )}
         <div className="ml-auto flex items-center gap-2">
           {managerCount > 0 && (
@@ -350,7 +351,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       </header>
       {showBotSwitch && view === 'inbox' && !selectedId && (
         <div className="flex justify-center border-b bg-card px-4 py-1.5 md:hidden">
-          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="flex" courseNumbers={courseNumbers(numbers)} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
+          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="flex" numbersByBot={numbersByBot} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
         </div>
       )}
 

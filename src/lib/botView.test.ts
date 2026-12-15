@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { BOT_VIEWS, countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
+import { BOT_VIEWS, botNumbers, countByBot, excludeOtherWorkspaces, filterByBot, hasBothBots, isBotView, readBotView, saveBotView } from './botView';
 import type { Conversation, WaNumber } from './types';
 
 const num = (id: string, product?: WaNumber['product']): WaNumber => ({
@@ -91,5 +91,17 @@ describe('workspaces', () => {
   });
   test('without a workspace column nothing is hidden', () => {
     expect(excludeOtherWorkspaces([conv('a', 'n-bot')], [num('n-bot', 'salesbot')]).length).toBe(1);
+  });
+});
+
+describe('numbers under each option', () => {
+  test('each bot lists its own numbers; rows without a product count as course', () => {
+    expect(botNumbers(numbers, 'course').map((n) => n.id)).toEqual(['n-course', 'n-old']);
+    expect(botNumbers(numbers, 'salesbot').map((n) => n.id)).toEqual(['n-bot']);
+  });
+  test('inactive numbers and numbers of other dashboards are left out', () => {
+    const list: WaNumber[] = [num('off', 'salesbot'), { ...num('hotel', 'salesbot'), workspace: 'jannat' } as WaNumber, num('on', 'salesbot')];
+    list[0].active = false;
+    expect(botNumbers(list, 'salesbot').map((n) => n.id)).toEqual(['on']);
   });
 });
