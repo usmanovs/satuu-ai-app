@@ -174,6 +174,10 @@
   .composer textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
   .cmsg { padding: 0 14px 10px; min-height: 18px; font-size: 12.5px; color: var(--warn); }
   .b.r .st { font-size: 11px; margin-left: 6px; color: var(--muted); }
+  .enr td { font-size: 13.5px; }
+  .enr .sm { color: var(--muted); font-size: 12.5px; }
+  .enr .open { white-space: nowrap; }
+  .enr-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -194,6 +198,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <a role="tab" id="tab-chats" aria-selected="true" data-view="chats" href="/kupuev">Диалоги</a>
+    <a role="tab" id="tab-enrollees" aria-selected="false" data-view="enrollees" href="/kupuev/enrollees">Поступающие</a>
     <a role="tab" id="tab-overview" aria-selected="false" data-view="overview" href="/kupuev/overview">Обзор</a>
     <button type="button" class="bell" id="bell" aria-pressed="false">🔕 Включить звук и уведомления</button>
   </nav>
@@ -375,6 +380,61 @@
       .catch(function () { fail('Нет соединения', 'Проверьте интернет и обновите страницу.'); });
   }
 
+
+  // ---------- enrollees: children whose waiting-list form the bot collected in the chat ----------
+  var enrollees = [], pendingOpen = null;
+  var ENR_COLS = [['child', 'Ребёнок'], ['birth_date', 'Дата рождения'], ['grade_applying', 'Поступает в класс'], ['grade_completed', 'Окончил класс'], ['school', 'Школа / сад'],
+    ['mother', 'Мама'], ['mother_work', 'Работа мамы'], ['mother_phone', 'WhatsApp мамы'], ['father', 'Папа'], ['father_work', 'Работа папы'], ['father_phone', 'WhatsApp папы'],
+    ['health', 'Здоровье'], ['source', 'Откуда узнали'], ['phone', 'Номер чата'], ['status', 'Статус'], ['summary_at', 'Дата заявки']];
+  function enrStatus(e) { return e.status === 'confirmed' ? 'Подтверждено' : 'Ждёт подтверждения родителя'; }
+  function enrPhone(v, chat) { return /этот|осы|this|same/i.test(String(v || '')) ? chat : (v || ''); }
+  function loadEnrollees() {
+    call({ action: 'enrollees' })
+      .then(function (r) { if (handleError(r)) return; enrollees = r.body || []; renderEnrollees(); stamp(); })
+      .catch(function () { fail('Нет соединения', 'Проверьте интернет и обновите страницу.'); });
+  }
+  function renderEnrollees() {
+    var rows = '';
+    enrollees.forEach(function (e) {
+      var st = e.status === 'confirmed' ? 'done' : 'wait';
+      rows += '<tr>'
+        + '<td><b>' + esc(e.child || '—') + '</b><br><span class="sm">' + esc(e.birth_date || '') + '</span></td>'
+        + '<td>Поступает: ' + esc(e.grade_applying || '—') + '<br><span class="sm">окончил: ' + esc(e.grade_completed || '—') + '</span><br><span class="sm">' + esc(e.school || '') + '</span></td>'
+        + '<td><span class="sm">Мама:</span> ' + esc(e.mother || '—') + '<br><span class="sm">' + esc(e.mother_work || '') + '</span><br><span class="sm">' + esc(enrPhone(e.mother_phone, e.phone)) + '</span></td>'
+        + '<td><span class="sm">Папа:</span> ' + esc(e.father || '—') + '<br><span class="sm">' + esc(e.father_work || '') + '</span><br><span class="sm">' + esc(enrPhone(e.father_phone, e.phone)) + '</span></td>'
+        + '<td><span class="sm">Здоровье: ' + esc(e.health || '—') + '</span><br><span class="sm">Откуда: ' + esc(e.source || '—') + '</span></td>'
+        + '<td><span class="tag ' + st + '">' + esc(enrStatus(e)) + '</span><br><span class="sm">' + esc(when(e.summary_at)) + '</span></td>'
+        + '<td class="open"><button type="button" class="chip" data-open="' + esc(e.conversation_id) + '">Открыть чат</button></td>'
+        + '</tr>';
+    });
+    app.innerHTML = '<section class="card enr"><div class="enr-head"><div><h2>Поступающие · ' + enrollees.length + '</h2>'
+      + '<p class="sub">Дети, чью анкету в лист ожидания ассистент собрал в WhatsApp. «Подтверждено»: родитель проверил данные, и чат передан приёмной комиссии.</p></div>'
+      + (enrollees.length ? '<button type="button" class="chip" id="enr-csv">Скачать CSV</button>' : '') + '</div>'
+      + (rows ? '<table><thead><tr><th>Ребёнок</th><th>Класс</th><th>Мама</th><th>Папа</th><th>Прочее</th><th>Статус</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>'
+              : '<div class="empty">Пока нет заявок. Когда родитель заполнит анкету в чате, ребёнок появится здесь.</div>')
+      + '</section>';
+    app.querySelectorAll('[data-open]').forEach(function (b) {
+      b.addEventListener('click', function () { pendingOpen = b.getAttribute('data-open'); setView('chats'); });
+    });
+    var csv = document.getElementById('enr-csv');
+    if (csv) csv.addEventListener('click', function () {
+      function cell(v) { v = String(v == null ? '' : v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+      var lines = [ENR_COLS.map(function (c) { return cell(c[1]); }).join(',')];
+      enrollees.forEach(function (e) {
+        lines.push(ENR_COLS.map(function (c) {
+          var v = e[c[0]];
+          if (c[0] === 'status') v = enrStatus(e);
+          if (c[0] === 'mother_phone' || c[0] === 'father_phone') v = enrPhone(v, e.phone);
+          if (c[0] === 'summary_at') v = when(v);
+          return cell(v);
+        }).join(','));
+      });
+      var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kupuev-enrollees-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    });
+  }
+
   // ---------- conversations ----------
   var convs = [], selected = null, query = '', onlyWaiting = false, threadData = null, onlyEvents = false;
   var threads = {}, drafts = {}, loadFailed = false; // per chat: last loaded transcript and unsent text
@@ -547,6 +607,7 @@
       .then(function (r) {
         if (handleError(r)) return;
         convs = r.body || []; renderChats();
+        if (pendingOpen) { var po = pendingOpen; pendingOpen = null; openChat(po); }
         if (selected) { call({ action: 'conversation', conversation_id: selected }).then(function (t) { if (t.status === 200 && selected === t.body.id) { threads[selected] = t.body; threadData = t.body; var tx = document.getElementById('txt'); if (!(tx && tx.value.trim())) drawThread(); } }).catch(function () {}); }
         stamp();
       })
@@ -679,7 +740,7 @@
   // ---------- shell ----------
   // Every tab has its own address (/kupuev, /kupuev/overview; /k works the same) so a tab can be shared as a link.
   // Outside those paths (for example /kupuev.html) the tab is kept in ?tab= instead.
-  var TABS = ['chats', 'overview'];
+  var TABS = ['chats', 'enrollees', 'overview'];
   var pathBase = (/^\/(kupuev|k)(\/|$)/.exec(location.pathname) || [])[1] || '';
   function viewFromUrl() {
     var m = /^\/(?:kupuev|k)\/([a-z]+)\/?$/.exec(location.pathname), t = m ? m[1] : (/[?&]tab=([a-z]+)/.exec(location.search) || [])[1];
@@ -702,7 +763,7 @@
   function load() {
     if (!key) { document.getElementById('botnum').hidden = true; showLogin(''); return; }
     loadBotNumber();
-    if (view === 'overview') loadOverview(); else if (view === 'sources') loadSources(); else loadChats();
+    if (view === 'overview') loadOverview(); else if (view === 'enrollees') loadEnrollees(); else if (view === 'sources') loadSources(); else loadChats();
   }
   function setView(v, fromHistory) {
     view = v; selected = null; threadData = null;

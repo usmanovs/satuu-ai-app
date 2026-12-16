@@ -62,7 +62,6 @@ Deno.serve(async (req) => {
     });
     const convId = typeof body.conversation_id === 'string' ? body.conversation_id : '';
 
-
     // ---- Sources tab: files the team uploads for the bot to send ----
     if (action === 'sources') {
       const r = await db.rpc('hotel_sources_list', { p_token_hash: hash });
@@ -131,6 +130,9 @@ Deno.serve(async (req) => {
       result = await db.rpc('hotel_dashboard', { p_token_hash: hash, p_days: Number.isInteger(body.days) ? body.days : 30 });
     } else if (action === 'conversations') {
       result = await db.rpc('hotel_conversations', { p_token_hash: hash, p_limit: 100 });
+    } else if (action === 'enrollees') {
+      // school links only (an empty list for others): children whose waiting-list form the bot collected in the chat
+      result = await db.rpc('hotel_enrollees', { p_token_hash: hash });
     } else if (action === 'conversation') {
       if (!UUID.test(convId)) return reply({ error: 'invalid_request' }, 422);
       result = await db.rpc('hotel_conversation_messages', { p_token_hash: hash, p_conv: convId });

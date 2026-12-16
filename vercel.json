@@ -21,7 +21,7 @@
       "destination": "/kupuev.html"
     },
     {
-      "source": "/kupuev/:tab(chats|overview)",
+      "source": "/kupuev/:tab(chats|enrollees|overview)",
       "destination": "/kupuev.html"
     },
     {
@@ -29,7 +29,7 @@
       "destination": "/kupuev.html"
     },
     {
-      "source": "/k/:tab(chats|overview)",
+      "source": "/k/:tab(chats|enrollees|overview)",
       "destination": "/kupuev.html"
     },
     {
