@@ -321,9 +321,11 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
               {hotCount}<span className="hidden lg:inline"> {hotCount === 1 ? 'горячий лид' : 'горячих'}</span>
             </button>
           )}
-          <Badge tone={live === 'on' ? 'emerald' : 'amber'} title="Обновления в реальном времени">
-            <Radio className="size-3" />{live === 'on' ? 'Онлайн' : live === 'connecting' ? 'Подключение…' : 'Нет связи'}
-          </Badge>
+          {live === 'off' && (
+            <Badge tone="amber" title="Новые сообщения не приходят в реальном времени: обновите страницу">
+              <Radio className="size-3" />Нет связи
+            </Badge>
+          )}
           {me && (
             <>
               {me.role !== 'manager' && (
