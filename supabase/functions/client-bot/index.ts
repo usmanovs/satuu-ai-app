@@ -8,6 +8,7 @@
 //   test     { messages, prompt }  the model plays the bot with the draft, so the owner can chat with it as a customer.
 //   save     { prompt, summary, author }  saves the draft and records it in wa_number_prompt_history.
 //   restore  { id, author }  makes an earlier version live again (recorded as a new history entry).
+//   media    { message_id }  a 10-minute signed link to a customer's photo in this number's chats (any valid link, no can_tune).
 // AI: OpenAI through n8n workflow 12 "Client Bot AI (OpenAI proxy)" (the n8n OpenAI credential; the Anthropic account had no
 // credit on 2026-12-17). The shared header secret is app_secrets.client_bot_proxy_secret. Optional: CLIENT_BOT_MODEL.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -103,12 +104,24 @@ Deno.serve(async (req) => {
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, {
       auth: { persistSession: false, autoRefreshToken: false },
     });
-    const { data: link } = await db.from('hotel_dashboard_links').select('id, wa_number_id, can_tune')
+    const { data: link } = await db.from('hotel_dashboard_links').select('id, wa_number_id, can_tune, shows_from')
       .eq('token_hash', await sha256Hex(key)).is('revoked_at', null).maybeSingle();
     if (!link) return reply({ error: 'invalid_link' }, 401);
-    if (!link.can_tune) return reply({ error: 'read_only' }, 403);
     const num = link.wa_number_id as string;
     const action = typeof body.action === 'string' ? body.action : 'get';
+
+    if (action === 'media') {
+      const mid = typeof body.message_id === 'string' ? body.message_id : '';
+      if (!UUID.test(mid)) return reply({ error: 'invalid_request' }, 422);
+      const { data: m } = await db.from('messages').select('media_path, media_mime, created_at, conversations!inner(wa_number_id)')
+        .eq('id', mid).eq('conversations.wa_number_id', num).maybeSingle();
+      if (!m?.media_path || (link.shows_from && new Date(m.created_at) < new Date(link.shows_from))) return reply({ error: 'not_found' }, 404);
+      const signed = await db.storage.from('chat-media').createSignedUrl(m.media_path, 600);
+      if (signed.error || !signed.data) return reply({ error: 'not_found' }, 404);
+      return reply({ url: signed.data.signedUrl, mime: m.media_mime });
+    }
+
+    if (!link.can_tune) return reply({ error: 'read_only' }, 403);
     const author = typeof body.author === 'string' ? body.author.replace(/[\r\n]/g, ' ').trim().slice(0, 60) : '';
 
     async function current(): Promise<{ prompt: string; business_id: string } | null> {

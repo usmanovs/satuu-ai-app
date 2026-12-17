@@ -66,6 +66,8 @@
   .bot .hist li { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13.5px; border-bottom: 1px solid var(--line); padding: 6px 0; }
   .bot .hist .sm { color: var(--muted); font-size: 12px; }
   .bot .msg-line { min-height: 20px; font-size: 13px; color: var(--warn); margin-top: 6px; }
+  .b img.pic { display: block; max-width: min(260px, 100%); max-height: 320px; border-radius: 10px; margin: 2px 0 6px; background: var(--card2); cursor: zoom-in; object-fit: cover; min-height: 80px; min-width: 80px; }
+  img.flag { width: 20px; height: 15px; vertical-align: -2px; border-radius: 2px; object-fit: cover; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
   .kpi .label { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
   .kpi .value { font-size: 34px; font-weight: 700; margin: 6px 0 2px; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -262,7 +264,8 @@
     for (var n = 3; n >= 1; n--) { var cc = DIAL[d.slice(0, n)]; if (cc) return flagEmoji(cc); }
     return '';
   }
-  function flagEmoji(cc) { return String.fromCodePoint.apply(null, cc.split('').map(function (c) { return 0x1f1e6 + c.charCodeAt(0) - 65; })); }
+  // a small flag picture: emoji flags show as two letters ("KG") on Windows
+  function flagEmoji(cc) { var c = cc.toLowerCase(); return '<img class="flag" src="https://flagcdn.com/20x15/' + c + '.png" srcset="https://flagcdn.com/40x30/' + c + '.png 2x" width="20" height="15" alt="' + cc + '" title="' + cc + '">'; }
   // "+15712493974" -> "+1 (571) 249-3974"; "+996555306040" -> "+996 555 306 040"; masked values are left as they are
   function prettyPhone(v) {
     var raw = String(v || '');
@@ -451,8 +454,29 @@
     var cls = m.direction === 'inbound' ? 'g' : (m.role === 'ai' ? 'a' : 'r');
     var who = m.direction === 'inbound' ? 'Покупатель' : (m.role === 'ai' ? 'AI-ассистент' : 'Продавец');
     var body = m.body && m.body.trim() ? m.body : (m.type && m.type !== 'text' ? '📎 ' + m.type : '—');
-    return '<div class="b ' + cls + '">' + (cls === 'g' ? '' : '<span class="who">' + who + '</span>') + esc(body) + '<span class="t">' + esc(timeLabel(m.at)) + (m.direction === 'outbound' && m.role !== 'ai' ? '<span class="st">' + esc({ pending: 'отправляется…', accepted: 'отправлено', sent: 'отправлено', delivered: 'доставлено', read: 'прочитано', failed: 'не отправлено' }[m.status] || '') + '</span>' : '') + '</span></div>';
+    var pic = '';
+    if (m.image && m.id) {
+      // the photo itself instead of the bot's text description / placeholder; the caption (if any) stays
+      body = body.replace(/^📷 \[The customer sent a photo\. What it shows:[\s\S]*?\]\s*/, '').replace(/^\[Изображение[^\]]*\]\s*/, '');
+      pic = '<img class="pic" data-media="' + esc(m.id) + '" alt="Фото покупателя" src="' + esc(mediaUrls[m.id] || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=') + '">';
+    }
+    return '<div class="b ' + cls + '">' + (cls === 'g' ? '' : '<span class="who">' + who + '</span>') + pic + (body ? esc(body) : '') + '<span class="t">' + esc(timeLabel(m.at)) + (m.direction === 'outbound' && m.role !== 'ai' ? '<span class="st">' + esc({ pending: 'отправляется…', accepted: 'отправлено', sent: 'отправлено', delivered: 'доставлено', read: 'прочитано', failed: 'не отправлено' }[m.status] || '') + '</span>' : '') + '</span></div>';
   }
+  // customer photos: short-lived signed links from client-bot (action media), cached per message for this page view
+  var mediaUrls = {}, mediaAsked = {};
+  function fillPhotos() {
+    document.querySelectorAll('img.pic[data-media]').forEach(function (img) {
+      var id = img.getAttribute('data-media');
+      if (mediaUrls[id]) { if (img.getAttribute('src') !== mediaUrls[id]) img.src = mediaUrls[id]; return; }
+      if (mediaAsked[id]) return;
+      mediaAsked[id] = true;
+      fetch('https://mejaptdkcwxwcetxfdtr.supabase.co/functions/v1/client-bot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key, action: 'media', message_id: id }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.url) { mediaUrls[id] = j.url; document.querySelectorAll('img.pic[data-media="' + id + '"]').forEach(function (x) { x.src = j.url; }); } else { img.alt = 'Фото недоступно'; } })
+        .catch(function () { mediaAsked[id] = false; });
+    });
+  }
+  setInterval(function () { mediaUrls = {}; mediaAsked = {}; }, 8 * 60 * 1000); // signed links live 10 minutes
   function drawThread() {
     var box = document.getElementById('thread'); if (!box) return;
     var shell = document.getElementById('chats');
@@ -495,6 +519,11 @@
     box.innerHTML = '<div class="head"><button type="button" class="back" id="back">← Назад</button><div class="who"><b>' + esc(threadData.name) + '</b><span class="sm">' + phoneHtml(threadData.guest) + '</span></div><span class="tag ' + st[1] + '">' + esc(st[0]) + '</span>' + ctrl + '</div>'
       + '<div class="msgs" id="msgs">' + html + '</div>' + foot;
     wireReply(draft);
+    fillPhotos();
+    box.querySelectorAll('img.pic').forEach(function (img) {
+      img.addEventListener('click', function () { if (img.src.indexOf('http') === 0) window.open(img.src, '_blank', 'noopener'); });
+      img.addEventListener('load', function () { var ms = document.getElementById('msgs'); if (ms && atBottom) ms.scrollTop = ms.scrollHeight; });
+    });
     if (hadFocus && shown === selected && document.getElementById('txt')) document.getElementById('txt').focus();
     var el = document.getElementById('msgs'); if (atBottom) el.scrollTop = el.scrollHeight; else if (prev) el.scrollTop = prev.scrollTop;
   }

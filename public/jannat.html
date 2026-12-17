@@ -45,6 +45,7 @@
   .grid { display: grid; gap: 12px; }
   .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 12px; }
   @media (max-width: 520px) { .kpi .value { font-size: 28px; } .kpi .hint { font-size: 12px; } .card { padding: 14px; } }
+  img.flag { width: 20px; height: 15px; vertical-align: -2px; border-radius: 2px; object-fit: cover; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
   .kpi .label { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
   .kpi .value { font-size: 34px; font-weight: 700; margin: 6px 0 2px; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -241,7 +242,8 @@
     for (var n = 3; n >= 1; n--) { var cc = DIAL[d.slice(0, n)]; if (cc) return flagEmoji(cc); }
     return '';
   }
-  function flagEmoji(cc) { return String.fromCodePoint.apply(null, cc.split('').map(function (c) { return 0x1f1e6 + c.charCodeAt(0) - 65; })); }
+  // a small flag picture: emoji flags show as two letters ("KG") on Windows
+  function flagEmoji(cc) { var c = cc.toLowerCase(); return '<img class="flag" src="https://flagcdn.com/20x15/' + c + '.png" srcset="https://flagcdn.com/40x30/' + c + '.png 2x" width="20" height="15" alt="' + cc + '" title="' + cc + '">'; }
   // "+15712493974" -> "+1 (571) 249-3974"; "+996555306040" -> "+996 555 306 040"; masked values are left as they are
   function prettyPhone(v) {
     var raw = String(v || '');
