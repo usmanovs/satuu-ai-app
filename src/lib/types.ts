@@ -26,7 +26,7 @@ export interface WaNumber {
   /** Missing on rows read before migration 32: treated as 'course'. */
   product?: Product;
   /** Which dashboard the chats belong to; missing = 'satuu'. 'jannat' chats are hidden from this inbox. */
-  workspace?: 'satuu' | 'jannat';
+  workspace?: 'satuu' | 'jannat' | 'yrys';
 }
 export type NumberPatch = Partial<{
   label: string; display_phone: string; owner_user_id: string | null; active: boolean; assistant_name: string; assistant_profile: string;

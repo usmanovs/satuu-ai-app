@@ -7,6 +7,7 @@ Status as of 2026-12-05. One business, several WhatsApp numbers. Each number has
 | +996 700 264 555 | 1474878105703295 | 1654892402994229 | `course` | GetForce / Vibe Coding course (prompt in n8n + bot settings) |
 | +996 555 493 974 | 1464154476788690 | 1176806458137989 | `salesbot` | Satuu AI sales bot (prompt stored per number, see below) |
 | +996 506 808 826 | 1463995843472310 | 1704240497731908 | `salesbot` | Bermet's Satuu AI sales assistant (since 2026-12-15; was `course`). See `supabase/provisioning/satuu_bermet_506_number.sql` |
+| +996 778 051 725 | 1247632768429443 | 1176806458137989 | `salesbot` | Yrys Wear (client, men's ethno clothing; since 2026-12-17, silent until the prompt is approved). See `supabase/provisioning/yrys_wear_778_number.sql` |
 
 ## How it works
 
@@ -126,3 +127,14 @@ Prompt: «на двоих / вдвоём / for two» = 2 adults, no children, so
 ### Update (10 Dec, evening): short, sharper sales replies
 
 Jannat prompt (both numbers): REPLY LENGTH (at most 3 short sentences / about 50 words; answer first, one benefit or ONE better option with its price, one closing question; "2027 prices confirmed by reception" said once per chat and not for 2026 dates), BUYING SIGNALS (assumptive close when the guest says they want to book), PERSONALIZE (family / couple / New Year benefit in one phrase), TRUE URGENCY ONLY (real deadlines only), and the vivid-picture rule shrunk to one phrase. Tested on fake guests: replies 17-57 words (about 35 on average), price + one option + «Хотите оформить заявку на эти даты?», «Хочу забронировать...» -> «Оформим заявку... На какое имя?», anniversary -> «Романтическая ночь».
+
+## Yrys Wear (client, 17 Dec)
+
++996 778 051 725 (phone_number_id 1247632768429443) sells Yrys Wear men's clothing; prompt in `supabase/provisioning/yrys_wear_778_number.sql`. Workflow 1 "Pick Person Notice" has a `SHOP_NOTICES` map (phone_number_id -> ru/ky/en text) so a customer who asks for a person gets "YRYS WEAR, passing to our consultant" instead of the GetForce contacts. Published as version `d5ffc581-1cb2-4719-bb49-280650418a07` (rollback: `3a66b56f-5080-4f7c-836b-a17de000bd93`). Add every future client shop number to that map.
+Yrys Wear is a client number, so it is NOT in the Satuu inbox: `workspace = 'yrys'` (migration 64). The inbox only shows `satuu` numbers; the watchdog skips other workspaces.
+
+## Yrys Wear dashboard and self-tuning (17 Dec)
+
+`/yrys` (public/yrys.html, same private-link API as `/jannat` and `/kupuev`: `hotel-dashboard`) shows the Yrys chats and overview. Link row label "YRYS WEAR" in `hotel_dashboard_links` (can_reply, show_full_phone, can_tune). Access: the password given to the owner or `/yrys#<key>`.
+
+Tab «Бот» (`/yrys/bot`) lets the owner change the bot themselves: they write in plain words what to change, the `client-bot` edge function asks Claude (ANTHROPIC_API_KEY, model CLIENT_BOT_MODEL or BOT_ASSISTANT_MODEL or claude-sonnet-5-5) for exact text edits to the number's prompt, the page shows the diff, the owner accepts and saves. Saving writes `wa_number_prompts.prompt_text` (live on the next message) and a row in `wa_number_prompt_history`; any version can be restored. A prompt without `[[NEED_MANAGER]]`, shorter than 500 or longer than 20,000 characters is refused. «Проверить бота» chats with the draft (Claude imitates the bot; the live bot runs on OpenAI in n8n, so answers are close but not identical). Only links with `can_tune` can use it (migration 20261217000065).
