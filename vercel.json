@@ -33,6 +33,14 @@
       "destination": "/kupuev.html"
     },
     {
+      "source": "/yrys",
+      "destination": "/yrys.html"
+    },
+    {
+      "source": "/yrys/:tab(chats|overview)",
+      "destination": "/yrys.html"
+    },
+    {
       "source": "/((?!assets/|.*\\..*).*)",
       "destination": "/index.html"
     }
