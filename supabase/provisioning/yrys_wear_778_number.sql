@@ -72,3 +72,7 @@ on conflict (wa_number_id) do update set prompt_text = excluded.prompt_text, upd
 --    is_on_biz_app true). The earlier pending entry 1491227950750739 in WABA 1176806458137989 is unused.
 --    Applied: update wa_numbers set phone_number_id='1247632768429443', waba_id=null where phone_number_id='1491227950750739';
 --    Client numbers stay out of the Satuu inbox: workspace 'yrys' (migration 64).
+
+-- 4) 2026-12-17 16:11 UTC: webhooks did not arrive until the Sales Bot app was subscribed to the client's WABA.
+--    POST https://graph.facebook.com/v23.0/1665010667920758/subscribed_apps -> {"success":true}
+--    Applied: update wa_numbers set waba_id='1665010667920758' where phone_number_id='1247632768429443';
