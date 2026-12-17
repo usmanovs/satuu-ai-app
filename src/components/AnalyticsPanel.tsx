@@ -202,7 +202,6 @@ export function AnalyticsPanel({ backend, me }: { backend: InboxBackend; me: Me 
   const [statsError, setStatsError] = useState<string | null>(null);
   const [reasons, setReasons] = useState<Record<string, number>>({});
   useEffect(() => { backend.lostReasons().then(setReasons).catch(() => setReasons({})); }, [backend, stats]);
-  const isOwner = me.role === 'owner';
   const sees = me.role === 'manager' ? 'Моя статистика' : 'Эффективность менеджеров';
 
   const load = useCallback(async () => {
@@ -225,7 +224,7 @@ export function AnalyticsPanel({ backend, me }: { backend: InboxBackend; me: Me 
               ))}
             </div>
           </div>
-          {isOwner && <FunnelSection backend={backend} days={days} />}
+          <FunnelSection backend={backend} days={days} />
           {statsError && <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">Не удалось загрузить статистику: {statsError}</p>}
           {!stats && !statsError && <p className="py-6 text-center text-sm text-muted-foreground">Загрузка…</p>}
           {stats && (
@@ -257,7 +256,7 @@ export function AnalyticsPanel({ backend, me }: { backend: InboxBackend; me: Me 
           )}
         </section>
 
-        {isOwner && <ReportsSection backend={backend} />}
+        <ReportsSection backend={backend} />
       </div>
     </div>
   );

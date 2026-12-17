@@ -331,11 +331,11 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
                   <Bot />{view === 'bot' ? 'К диалогам' : 'Настройка бота'}
                 </Button>
               )}
+              <Button variant={view === 'analytics' ? 'default' : 'outline'} size="sm" onClick={() => setView(view === 'analytics' ? 'inbox' : 'analytics')}>
+                <ChartColumn />{view === 'analytics' ? 'К диалогам' : 'Аналитика'}
+              </Button>
               {me.role === 'owner' && (
                 <>
-                  <Button variant={view === 'analytics' ? 'default' : 'outline'} size="sm" onClick={() => setView(view === 'analytics' ? 'inbox' : 'analytics')}>
-                    <ChartColumn />{view === 'analytics' ? 'К диалогам' : 'Аналитика'}
-                  </Button>
                   <Button variant={view === 'team' ? 'default' : 'outline'} size="sm" onClick={() => setView(view === 'team' ? 'inbox' : 'team')}>
                     <Users />{view === 'team' ? 'К диалогам' : 'Команда'}
                   </Button>
@@ -359,7 +359,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
         <main className="min-h-0 flex-1">
           <BotSettingsPanel />
         </main>
-      ) : view === 'analytics' && me?.role === 'owner' ? (
+      ) : view === 'analytics' && me ? (
         <main className="min-h-0 flex-1">
           <AnalyticsPanel backend={backend} me={me} />
         </main>
