@@ -132,3 +132,9 @@ Jannat prompt (both numbers): REPLY LENGTH (at most 3 short sentences / about 50
 
 +996 778 051 725 (phone_number_id 1247632768429443) sells Yrys Wear men's clothing; prompt in `supabase/provisioning/yrys_wear_778_number.sql`. Workflow 1 "Pick Person Notice" has a `SHOP_NOTICES` map (phone_number_id -> ru/ky/en text) so a customer who asks for a person gets "YRYS WEAR, passing to our consultant" instead of the GetForce contacts. Published as version `d5ffc581-1cb2-4719-bb49-280650418a07` (rollback: `3a66b56f-5080-4f7c-836b-a17de000bd93`). Add every future client shop number to that map.
 Yrys Wear is a client number, so it is NOT in the Satuu inbox: `workspace = 'yrys'` (migration 64). The inbox only shows `satuu` numbers; the watchdog skips other workspaces.
+
+## Yrys Wear dashboard and self-tuning (17 Dec)
+
+`/yrys` (public/yrys.html, same private-link API as `/jannat` and `/kupuev`: `hotel-dashboard`) shows the Yrys chats and overview. Link row label "YRYS WEAR" in `hotel_dashboard_links` (can_reply, show_full_phone, can_tune). Access: the password given to the owner or `/yrys#<key>`.
+
+Tab «Бот» (`/yrys/bot`) lets the owner change the bot themselves: they write in plain words what to change, the `client-bot` edge function asks Claude (ANTHROPIC_API_KEY, model CLIENT_BOT_MODEL or BOT_ASSISTANT_MODEL or claude-sonnet-5-5) for exact text edits to the number's prompt, the page shows the diff, the owner accepts and saves. Saving writes `wa_number_prompts.prompt_text` (live on the next message) and a row in `wa_number_prompt_history`; any version can be restored. A prompt without `[[NEED_MANAGER]]`, shorter than 500 or longer than 20,000 characters is refused. «Проверить бота» chats with the draft (Claude imitates the bot; the live bot runs on OpenAI in n8n, so answers are close but not identical). Only links with `can_tune` can use it (migration 20261217000065).

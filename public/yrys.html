@@ -41,6 +41,31 @@
   .grid { display: grid; gap: 12px; }
   .kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 12px; }
   @media (max-width: 520px) { .kpi .value { font-size: 28px; } .kpi .hint { font-size: 12px; } .card { padding: 14px; } }
+  /* ---------- bot tuning tab ---------- */
+  .bot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  @media (max-width: 900px) { .bot { grid-template-columns: 1fr; } }
+  .bot .modes { display: flex; gap: 6px; margin: 4px 0 10px; }
+  .bot .log { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; min-height: 160px; overflow-y: auto; padding: 4px 2px 8px; }
+  .bot .bub { max-width: 88%; padding: 9px 12px; border-radius: 12px; font-size: 14px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
+  .bot .bub.me { align-self: flex-end; background: var(--gold-soft); border: 1px solid var(--gold); }
+  .bot .bub.ai { align-self: flex-start; background: var(--card2); border: 1px solid var(--line); }
+  .bot .bub .tag { margin-top: 6px; display: inline-block; }
+  .bot .hint { color: var(--muted); font-size: 13px; }
+  .bot .change { border: 1px solid var(--gold); border-radius: 12px; padding: 12px; margin-top: 10px; background: var(--gold-soft); }
+  .bot .change h3 { margin: 0 0 6px; font-size: 14px; }
+  .bot .diff { font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; margin: 8px 0; }
+  .bot .diff .add { color: var(--ok); } .bot .diff .del { color: var(--bad); text-decoration: line-through; }
+  .bot .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bot .btn { appearance: none; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 10px; cursor: pointer; }
+  .bot .btn.pri { background: var(--gold); border-color: var(--gold); color: #141a16; font-weight: 650; }
+  .bot .btn[disabled] { opacity: .5; cursor: default; }
+  .bot input[type=text], .bot textarea { width: 100%; box-sizing: border-box; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px; }
+  .bot textarea.prompt { min-height: 50vh; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+  .bot pre.prompt { white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 50vh; overflow-y: auto; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
+  .bot .hist { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .bot .hist li { display: flex; justify-content: space-between; gap: 10px; align-items: center; font-size: 13.5px; border-bottom: 1px solid var(--line); padding: 6px 0; }
+  .bot .hist .sm { color: var(--muted); font-size: 12px; }
+  .bot .msg-line { min-height: 20px; font-size: 13px; color: var(--warn); margin-top: 6px; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
   .kpi .label { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .06em; }
   .kpi .value { font-size: 34px; font-weight: 700; margin: 6px 0 2px; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -194,6 +219,7 @@
   <nav class="tabs" role="tablist" aria-label="Разделы">
     <a role="tab" id="tab-chats" aria-selected="true" data-view="chats" href="/yrys">Диалоги</a>
     <a role="tab" id="tab-overview" aria-selected="false" data-view="overview" href="/yrys/overview">Обзор</a>
+    <a role="tab" id="tab-bot" aria-selected="false" data-view="bot" href="/yrys/bot">Бот</a>
     <button type="button" class="bell" id="bell" aria-pressed="false">🔕 Включить звук и уведомления</button>
   </nav>
 
@@ -676,9 +702,9 @@
   }
 
   // ---------- shell ----------
-  // Every tab has its own address (/yrys, /yrys/overview) so a tab can be shared as a link.
+  // Every tab has its own address (/yrys, /yrys/overview, /yrys/bot) so a tab can be shared as a link.
   // Outside those paths (for example /yrys.html) the tab is kept in ?tab= instead.
-  var TABS = ['chats', 'overview'];
+  var TABS = ['chats', 'overview', 'bot'];
   var pathBase = (/^\/(yrys)(\/|$)/.exec(location.pathname) || [])[1] || '';
   function viewFromUrl() {
     var m = /^\/(?:yrys)\/([a-z]+)\/?$/.exec(location.pathname), t = m ? m[1] : (/[?&]tab=([a-z]+)/.exec(location.search) || [])[1];
@@ -698,10 +724,125 @@
       if (n) el.querySelector('b').innerHTML = phoneHtml(n);
     }).catch(function () {});
   }
+  // ---------- bot tab: the owner tunes the bot's instructions in plain words, tests it, saves, restores ----------
+  var BOT_API = 'https://mejaptdkcwxwcetxfdtr.supabase.co/functions/v1/client-bot';
+  var bot = null; // { live, draft, history, mode, tune: [], test: [], pending: {prompt, summary} | null, busy, manual, msg }
+  function botCall(payload) {
+    payload.key = key;
+    return fetch(BOT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (res) { return res.json().then(function (j) { return { status: res.status, body: j }; }); });
+  }
+  var BOT_ERRORS = { read_only: 'Для этой ссылки настройка бота закрыта.', ai_timeout: 'Помощник думал слишком долго. Попробуйте ещё раз.', ai_failed: 'Помощник сейчас недоступен. Попробуйте через минуту.',
+    not_configured: 'Помощник ещё не подключён.', marker_missing: 'В инструкциях должна остаться метка [[NEED_MANAGER]] (по ней бот зовёт продавца).', too_short: 'Инструкции слишком короткие.', too_long: 'Инструкции слишком длинные (максимум 20 000 знаков).' };
+  function botErr(r) { return BOT_ERRORS[(r.body || {}).error] || 'Не получилось. Проверьте интернет и попробуйте ещё раз.'; }
+  function loadBot() {
+    if (bot) { renderBot(); return; }
+    botCall({ action: 'get' }).then(function (r) {
+      if (r.status === 401) { handleError(r); return; }
+      if (r.status !== 200) { fail('Настройка бота недоступна', botErr(r)); return; }
+      bot = { live: r.body.prompt, draft: r.body.prompt, history: r.body.history || [], mode: 'tune', tune: [], test: [], pending: null, busy: false, manual: false, msg: '' };
+      renderBot(); stamp();
+    }).catch(function () { fail('Нет соединения', 'Проверьте интернет и обновите страницу.'); });
+  }
+  function lineDiff(a, b) {
+    var A = a.split('\n'), B = b.split('\n'), i = 0, j = 0, out = '';
+    while (i < A.length && j < B.length && A[i] === B[j]) { i++; j++; }
+    var ea = A.length - 1, eb = B.length - 1;
+    while (ea >= i && eb >= j && A[ea] === B[eb]) { ea--; eb--; }
+    for (var x = i; x <= ea; x++) out += '<div class="del">− ' + esc(A[x]) + '</div>';
+    for (var y = j; y <= eb; y++) out += '<div class="add">+ ' + esc(B[y]) + '</div>';
+    return out || '<div class="hint">Текст не изменился.</div>';
+  }
+  function botWhen(t) { try { return new Date(t).toLocaleString('ru-RU', { timeZone: 'Asia/Bishkek', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+  function renderBot() {
+    var b = bot, dirty = b.draft !== b.live;
+    var log = (b.mode === 'tune' ? b.tune : b.test).map(function (m) {
+      return '<div class="bub ' + (m.role === 'user' ? 'me' : 'ai') + '">' + esc(m.content) + (m.handover ? '<br><span class="tag wait">Бот позвал бы продавца</span>' : '') + '</div>';
+    }).join('');
+    if (!log) log = b.mode === 'tune'
+      ? '<div class="hint">Напишите своими словами, что поменять. Например: «Чапан оверсайз теперь 2700 сом», «Добавь, что в Оше тоже есть доставка», «Отвечай короче». Помощник покажет изменение, а вы решите, сохранять ли его.</div>'
+      : '<div class="hint">Напишите как покупатель, например «сколько стоит чапан?». Бот ответит по текущему черновику. Это проверка: покупателям ничего не отправляется. Ответы похожи на настоящие, но не совпадают слово в слово.</div>';
+    var change = '';
+    if (b.pending) {
+      change = '<div class="change"><h3>Предлагаемое изменение: ' + esc(b.pending.summary || '') + '</h3><div class="diff">' + lineDiff(b.draft, b.pending.prompt) + '</div>'
+        + '<div class="row"><button type="button" class="btn pri" id="bt-accept">Принять в черновик</button><button type="button" class="btn" id="bt-reject">Отклонить</button></div></div>';
+    }
+    var hist = b.history.map(function (h, i) {
+      return '<li><div>' + esc(h.summary || 'Изменение') + '<br><span class="sm">' + esc(botWhen(h.created_at)) + (h.author ? ' · ' + esc(h.author) : '') + (i === 0 ? ' · сейчас работает' : '') + '</span></div>'
+        + (i === 0 ? '' : '<button type="button" class="chip" data-restore="' + esc(h.id) + '">Вернуть</button>') + '</li>';
+    }).join('');
+    app.innerHTML = '<div class="bot">'
+      + '<section class="card"><h2>Помощник настройки</h2>'
+      + '<div class="modes"><button type="button" class="chip" id="bt-m-tune" aria-pressed="' + (b.mode === 'tune') + '">Изменить бота</button><button type="button" class="chip" id="bt-m-test" aria-pressed="' + (b.mode === 'test') + '">Проверить бота</button></div>'
+      + '<div class="log" id="bt-log">' + log + (b.busy ? '<div class="bub ai">…</div>' : '') + '</div>' + change
+      + '<form class="composer" id="bt-form"><textarea id="bt-txt" rows="2" maxlength="2000" placeholder="' + (b.mode === 'tune' ? 'Что изменить в боте?' : 'Напишите как покупатель…') + '" aria-label="Сообщение"' + (b.busy || b.pending ? ' disabled' : '') + '></textarea><button type="submit" class="act pri"' + (b.busy || b.pending ? ' disabled' : '') + '>Отправить</button></form>'
+      + (b.mode === 'test' && b.test.length ? '<div class="row" style="margin-top:6px"><button type="button" class="chip" id="bt-clear">Начать проверку заново</button></div>' : '')
+      + '</section>'
+      + '<section class="card"><h2>Инструкции бота</h2><p class="sub">Этот текст бот читает перед каждым ответом. После сохранения изменения работают со следующего сообщения покупателя.</p>'
+      + (dirty ? '<div class="change" style="margin-top:0"><h3>Есть несохранённые изменения</h3><div class="diff">' + lineDiff(b.live, b.draft) + '</div>'
+          + '<input type="text" id="bt-sum" maxlength="200" placeholder="Что изменили (коротко, для истории)" value="' + esc(b.sum || '') + '">'
+          + '<input type="text" id="bt-name" maxlength="60" placeholder="Ваше имя" value="' + esc(myName()) + '" style="margin-top:6px">'
+          + '<div class="row" style="margin-top:8px"><button type="button" class="btn pri" id="bt-save"' + (b.busy ? ' disabled' : '') + '>Сохранить, бот начнёт так отвечать</button><button type="button" class="btn" id="bt-discard">Отменить изменения</button></div></div>' : '')
+      + '<div class="msg-line" id="bt-msg" role="status">' + esc(b.msg || '') + '</div>'
+      + (b.manual ? '<textarea class="prompt" id="bt-prompt" spellcheck="false">' + esc(b.draft) + '</textarea><div class="row" style="margin-top:6px"><button type="button" class="chip" id="bt-manual-done">Готово</button></div>'
+                  : '<pre class="prompt">' + esc(b.draft) + '</pre><div class="row" style="margin-top:6px"><button type="button" class="chip" id="bt-manual">Редактировать вручную</button></div>')
+      + '<h2 style="margin-top:18px">История изменений</h2><p class="sub">Любую прошлую версию можно вернуть одним нажатием.</p><ul class="hist">' + (hist || '<li class="sm">Пока нет записей.</li>') + '</ul>'
+      + '</section></div>';
+    var lg = document.getElementById('bt-log'); if (lg) lg.scrollTop = lg.scrollHeight;
+    document.getElementById('bt-m-tune').onclick = function () { b.mode = 'tune'; renderBot(); };
+    document.getElementById('bt-m-test').onclick = function () { b.mode = 'test'; renderBot(); };
+    var clr = document.getElementById('bt-clear'); if (clr) clr.onclick = function () { b.test = []; renderBot(); };
+    var txt = document.getElementById('bt-txt');
+    txt.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('bt-form').requestSubmit(); } });
+    document.getElementById('bt-form').onsubmit = function (e) {
+      e.preventDefault();
+      var t = txt.value.trim(); if (!t || b.busy) return;
+      var list = b.mode === 'tune' ? b.tune : b.test, mode = b.mode;
+      list.push({ role: 'user', content: t }); b.busy = true; b.msg = ''; renderBot();
+      var msgs = list.slice(-20).map(function (m) { return { role: m.role, content: m.content }; });
+      while (msgs.length && msgs[0].role !== 'user') msgs.shift();
+      botCall({ action: mode, messages: msgs, prompt: b.draft }).then(function (r) {
+        b.busy = false;
+        if (r.status !== 200) { list.push({ role: 'assistant', content: botErr(r) }); renderBot(); return; }
+        list.push({ role: 'assistant', content: r.body.reply, handover: !!r.body.handover });
+        if (mode === 'tune' && r.body.prompt) b.pending = { prompt: r.body.prompt, summary: r.body.summary || '' };
+        renderBot();
+      }).catch(function () { b.busy = false; list.push({ role: 'assistant', content: 'Нет соединения. Попробуйте ещё раз.' }); renderBot(); });
+    };
+    var acc = document.getElementById('bt-accept'); if (acc) acc.onclick = function () {
+      b.draft = b.pending.prompt; b.sum = [b.sum, b.pending.summary].filter(Boolean).join('; ').slice(0, 200); b.pending = null; renderBot();
+    };
+    var rej = document.getElementById('bt-reject'); if (rej) rej.onclick = function () { b.pending = null; b.tune.push({ role: 'assistant', content: 'Хорошо, это изменение не применяю.' }); renderBot(); };
+    var man = document.getElementById('bt-manual'); if (man) man.onclick = function () { b.manual = true; renderBot(); };
+    var md = document.getElementById('bt-manual-done'); if (md) md.onclick = function () { b.draft = document.getElementById('bt-prompt').value.replace(/\r\n/g, '\n'); b.manual = false; renderBot(); };
+    var bp = document.getElementById('bt-prompt'); if (bp) bp.addEventListener('input', function () { b.draft = bp.value.replace(/\r\n/g, '\n'); });
+    var sm = document.getElementById('bt-sum'); if (sm) sm.addEventListener('input', function () { b.sum = sm.value; });
+    var dis = document.getElementById('bt-discard'); if (dis) dis.onclick = function () { if (confirm('Отменить все несохранённые изменения?')) { b.draft = b.live; b.sum = ''; b.manual = false; renderBot(); } };
+    var sv = document.getElementById('bt-save'); if (sv) sv.onclick = function () {
+      var name = (document.getElementById('bt-name').value || '').trim();
+      try { localStorage.setItem('jk_name', name); } catch (e) {}
+      b.busy = true; b.msg = 'Сохраняем…'; renderBot();
+      botCall({ action: 'save', prompt: b.draft, summary: b.sum || '', author: name }).then(function (r) {
+        b.busy = false;
+        if (r.status !== 200) { b.msg = botErr(r); renderBot(); return; }
+        b.live = b.draft.trim(); b.draft = b.live; b.sum = ''; b.history = r.body.history || b.history; b.msg = 'Сохранено. Бот уже отвечает по-новому.'; renderBot();
+      }).catch(function () { b.busy = false; b.msg = 'Нет соединения. Попробуйте ещё раз.'; renderBot(); });
+    };
+    app.querySelectorAll('[data-restore]').forEach(function (btn) {
+      btn.onclick = function () {
+        if (!confirm('Вернуть эту версию? Бот сразу начнёт отвечать по ней.')) return;
+        botCall({ action: 'restore', id: btn.getAttribute('data-restore'), author: myName() }).then(function (r) {
+          if (r.status !== 200) { b.msg = botErr(r); renderBot(); return; }
+          b.live = r.body.prompt; b.draft = r.body.prompt; b.pending = null; b.history = r.body.history || b.history; b.msg = 'Версия возвращена.'; renderBot();
+        });
+      };
+    });
+  }
+
   function load() {
     if (!key) { document.getElementById('botnum').hidden = true; showLogin(''); return; }
     loadBotNumber();
-    if (view === 'overview') loadOverview(); else if (view === 'sources') loadSources(); else loadChats();
+    if (view === 'overview') loadOverview(); else if (view === 'bot') { if (!bot || !document.getElementById('bt-log')) loadBot(); } else loadChats();
   }
   function setView(v, fromHistory) {
     view = v; selected = null; threadData = null;

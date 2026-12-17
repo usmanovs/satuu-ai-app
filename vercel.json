@@ -37,7 +37,7 @@
       "destination": "/yrys.html"
     },
     {
-      "source": "/yrys/:tab(chats|overview)",
+      "source": "/yrys/:tab(chats|overview|bot)",
       "destination": "/yrys.html"
     },
     {
