@@ -10,6 +10,13 @@
 - Can pass contacts and outcomes to a CRM through its API or webhooks.
 - Instagram Direct is in testing and not yet offered to customers.
 
+## Setup and costs
+- Connects through the official WhatsApp Cloud API: no WhatsApp Web, QR sessions or unofficial software, and no Twilio or other intermediary.
+- The business keeps ownership of its phone number, WhatsApp Business account and Meta Business account; Satuu AI gets only the access the assistant needs.
+- Needed to start: a phone number, a Meta Business account (Satuu AI helps create one) and information about products, prices and common questions.
+- Launch takes at least 7 days, longer if Meta's number review takes longer.
+- Pricing: $300 one-time setup plus $150/month (Standard) or $500/month (Premium). Meta's WhatsApp message fees are separate.
+
 ## Limits
 The assistant does not take payments by itself and does not guarantee sales. If asked directly, it says it is an automated assistant.
 
