@@ -184,14 +184,14 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
         <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${showInfo ? 'rotate-180' : ''}`} />
       </button>
 
-      <div className={`${showInfo ? 'flex' : 'hidden md:flex'} flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-card px-4 py-2 text-[13px]`}>
-        <div className="flex basis-full items-center gap-2">
+      <div className={`${showInfo ? 'flex' : 'hidden md:flex'} flex-wrap items-center gap-x-3 gap-y-1 border-b bg-card px-4 py-1 text-[13px]`}>
+        <div className="flex shrink-0 items-center gap-1.5 max-md:basis-full">
           <span className="text-muted-foreground">Ответственный:</span>
           {canAssign ? (
             <>
               <select
                 value={conv.assigned_to ?? ''} onChange={(e) => void changeAssignee(e.target.value)} disabled={assignBusy}
-                aria-label="Назначить менеджера" className="h-8 rounded-md border bg-card px-2 text-[13px]"
+                aria-label="Назначить менеджера" className="h-7 max-w-48 rounded-md border bg-card px-1.5 text-[13px]"
               >
                 <option value="">Не назначен</option>
                 {members.filter((m) => m.active || m.user_id === conv.assigned_to).map((m) => (
@@ -205,22 +205,25 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
           )}
           {assignError && <span className="text-red-700">Не удалось назначить: {assignError}</span>}
         </div>
-        <p className="min-w-0 flex-1 text-muted-foreground">
+        <p
+          className="min-w-0 flex-1 text-muted-foreground md:truncate"
+          title={conv.lead_score !== null ? `Оценка AI (не вероятность): ${conv.lead_score}/100${conv.lead_reason ? ` — ${conv.lead_reason}` : ''}` : undefined}
+        >
           {conv.lead_score !== null
-            ? <>Оценка AI (не вероятность): <b className="text-foreground">{conv.lead_score}/100</b>{conv.lead_reason ? ` — ${conv.lead_reason}` : ''}</>
+            ? <>Оценка AI: <b className="text-foreground">{conv.lead_score}/100</b>{conv.lead_reason ? ` — ${conv.lead_reason}` : ''}</>
             : 'Оценка покупки появится после следующего сообщения клиента.'}
         </p>
         <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Итог диалога">
           {conv.outcome ? (
-            <Button variant="outline" size="sm" onClick={() => onOutcome('open')} disabled={outcomeBusy} title="Снять отметку">
+            <Button variant="outline" size="sm" className="h-7 px-2" onClick={() => onOutcome('open')} disabled={outcomeBusy} title="Снять отметку">
               {outcomeBusy ? <Loader2 className="animate-spin" /> : <RotateCcw />}<span>{conv.outcome === 'won' ? 'Купил — сбросить' : 'Не купит — сбросить'}</span>
             </Button>
           ) : (
             <>
-              <Button variant="outline" size="sm" onClick={() => setPickingOption((v) => !v)} aria-expanded={pickingOption} disabled={outcomeBusy}>
+              <Button variant="outline" size="sm" className="h-7 px-2" onClick={() => setPickingOption((v) => !v)} aria-expanded={pickingOption} disabled={outcomeBusy}>
                 {outcomeBusy ? <Loader2 className="animate-spin" /> : <Check />}<span>Купил</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={() => onOutcome('lost')} disabled={outcomeBusy}>
+              <Button variant="outline" size="sm" className="h-7 px-2" onClick={() => onOutcome('lost')} disabled={outcomeBusy}>
                 <X /><span>Не купит</span>
               </Button>
             </>
