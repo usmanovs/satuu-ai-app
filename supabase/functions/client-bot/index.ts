@@ -8,7 +8,8 @@
 //   test     { messages, prompt }  the model plays the bot with the draft, so the owner can chat with it as a customer.
 //   save     { prompt, summary, author }  saves the draft and records it in wa_number_prompt_history.
 //   restore  { id, author }  makes an earlier version live again (recorded as a new history entry).
-// Needs the secret ANTHROPIC_API_KEY (already set for bot-assistant). Optional: CLIENT_BOT_MODEL.
+// AI: OpenAI through n8n workflow 12 "Client Bot AI (OpenAI proxy)" (the n8n OpenAI credential; the Anthropic account had no
+// credit on 2026-12-17). The shared header secret is app_secrets.client_bot_proxy_secret. Optional: CLIENT_BOT_MODEL.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const cors = {
@@ -20,7 +21,8 @@ const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MODEL = Deno.env.get('CLIENT_BOT_MODEL') ?? Deno.env.get('BOT_ASSISTANT_MODEL') ?? 'claude-sonnet-5-5';
+const MODEL = Deno.env.get('CLIENT_BOT_MODEL') ?? 'gpt-5.4-mini';
+const PROXY_URL = 'https://getforce.app.n8n.cloud/webhook/client-bot-ai';
 const MAX_PROMPT = 20_000;
 const MIN_PROMPT = 500;
 const MARKER = '[[NEED_MANAGER]]';
@@ -55,7 +57,7 @@ function promptProblem(p: string): string | null {
 const TUNE_SYSTEM = `You help a shop owner adjust the instructions of their WhatsApp sales bot. The owner writes to you in plain words (usually Russian or Kyrgyz) what the bot should know or do differently. You change the instructions by returning exact text edits.
 
 How to work:
-- Always answer by calling the respond tool.
+- Always answer by calling the respond function.
 - Make only the change the owner asked for. Keep everything else exactly as it is.
 - Each edit replaces one piece of the current instructions: "find" must be copied character for character from the current instructions and must occur there exactly once (include a few surrounding words if needed); "replace" is the new text. To add something, find the line it belongs after and replace it with that line plus the new text. To delete, replace with an empty string.
 - Write new text in the same language and style as the surrounding instructions, in the right section (prices in the price list, facts in WHAT YOU KNOW, and so on). Quote prices, addresses and phone numbers exactly as the owner gave them.
@@ -67,19 +69,24 @@ How to work:
 
 const TEST_SYSTEM_PREFIX = `This is a test chat: the shop owner writes to you as a customer to check how you answer. Answer exactly as you would answer a real customer on WhatsApp, following the instructions below. Never mention this test. If your answer would carry the hand-over marker, write it at the end as usual.\n\n`;
 
-async function callAnthropic(body: Record<string, unknown>): Promise<any> {
-  const key = Deno.env.get('ANTHROPIC_API_KEY');
-  if (!key) throw { status: 503, code: 'not_configured' };
+type Db = ReturnType<typeof createClient>;
+/** One OpenAI chat-completions call through the n8n proxy. Returns the first choice's message. */
+async function callOpenAI(db: Db, request: Record<string, unknown>): Promise<any> {
+  const { data: sec } = await db.from('app_secrets').select('value').eq('name', 'client_bot_proxy_secret').maybeSingle();
+  if (!sec?.value) throw { status: 503, code: 'not_configured' };
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 55_000);
+  const t = setTimeout(() => ctl.abort(), 58_000);
   try {
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
+    const r = await fetch(PROXY_URL, {
       method: 'POST', signal: ctl.signal,
-      headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: MODEL, ...body }),
+      headers: { 'content-type': 'application/json', 'x-proxy-secret': sec.value },
+      body: JSON.stringify({ request: { model: MODEL, ...request } }),
     });
-    if (!r.ok) { console.error('anthropic', r.status, (await r.text()).slice(0, 300)); throw { status: 502, code: 'ai_failed' }; }
-    return await r.json();
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || j.status !== 200) { console.error('openai proxy', r.status, JSON.stringify(j).slice(0, 300)); throw { status: 502, code: 'ai_failed' }; }
+    const msg = j.body?.choices?.[0]?.message;
+    if (!msg) throw { status: 502, code: 'ai_failed' };
+    return msg;
   } catch (e) {
     if ((e as { code?: string })?.code) throw e;
     throw { status: 504, code: 'ai_timeout' };
@@ -152,34 +159,37 @@ Deno.serve(async (req) => {
       if (!messages || !draft || draft.length > MAX_PROMPT) return reply({ error: 'invalid_request' }, 422);
 
       if (action === 'test') {
-        const data = await callAnthropic({ max_tokens: 700, system: TEST_SYSTEM_PREFIX + draft, messages });
-        const text = (data.content ?? []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n').trim();
+        const msg = await callOpenAI(db, { max_completion_tokens: 2000, messages: [{ role: 'system', content: TEST_SYSTEM_PREFIX + draft }, ...messages] });
+        const text = String(msg.content ?? '').trim();
         if (!text) return reply({ error: 'ai_failed' }, 502);
         const handover = text.includes(MARKER);
         return reply({ reply: text.split(MARKER).join('').trim(), handover });
       }
 
-      const data = await callAnthropic({
-        max_tokens: 4000,
-        system: `${TUNE_SYSTEM}\n\nCurrent instructions of the bot (between the lines):\n-----\n${draft}\n-----`,
-        messages,
+      const msg = await callOpenAI(db, {
+        max_completion_tokens: 6000,
+        messages: [{ role: 'system', content: `${TUNE_SYSTEM}\n\nCurrent instructions of the bot (between the lines):\n-----\n${draft}\n-----` }, ...messages],
         tools: [{
-          name: 'respond',
-          description: 'Reply to the owner and, when they asked for a change, return the exact text edits.',
-          input_schema: {
-            type: 'object', additionalProperties: false, required: ['reply', 'summary', 'edits'],
-            properties: {
-              reply: { type: 'string' },
-              summary: { type: 'string' },
-              edits: { anyOf: [{ type: 'null' }, { type: 'array', items: { type: 'object', additionalProperties: false, required: ['find', 'replace'], properties: { find: { type: 'string' }, replace: { type: 'string' } } } }] },
+          type: 'function',
+          function: {
+            name: 'respond',
+            description: 'Reply to the owner and, when they asked for a change, return the exact text edits (edits = null when nothing changes).',
+            parameters: {
+              type: 'object', additionalProperties: false, required: ['reply', 'summary', 'edits'],
+              properties: {
+                reply: { type: 'string' },
+                summary: { type: 'string' },
+                edits: { anyOf: [{ type: 'null' }, { type: 'array', items: { type: 'object', additionalProperties: false, required: ['find', 'replace'], properties: { find: { type: 'string' }, replace: { type: 'string' } } } }] },
+              },
             },
           },
         }],
+        tool_choice: { type: 'function', function: { name: 'respond' } },
       });
-      const block = (data.content ?? []).find((b: any) => b.type === 'tool_use');
-      const input = block?.input;
+      let input: any = null;
+      try { input = JSON.parse(msg.tool_calls?.[0]?.function?.arguments ?? 'null'); } catch { input = null; }
       if (!input || typeof input.reply !== 'string') {
-        const text = (data.content ?? []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('\n').trim();
+        const text = String(msg.content ?? '').trim();
         if (!text) return reply({ error: 'ai_failed' }, 502);
         return reply({ reply: text, summary: '', prompt: null });
       }
