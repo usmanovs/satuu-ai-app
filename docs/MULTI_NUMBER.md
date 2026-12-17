@@ -7,6 +7,7 @@ Status as of 2026-12-05. One business, several WhatsApp numbers. Each number has
 | +996 700 264 555 | 1474878105703295 | 1654892402994229 | `course` | GetForce / Vibe Coding course (prompt in n8n + bot settings) |
 | +996 555 493 974 | 1464154476788690 | 1176806458137989 | `salesbot` | Satuu AI sales bot (prompt stored per number, see below) |
 | +996 506 808 826 | 1463995843472310 | 1704240497731908 | `salesbot` | Bermet's Satuu AI sales assistant (since 2026-12-15; was `course`). See `supabase/provisioning/satuu_bermet_506_number.sql` |
+| +996 778 051 725 | 1491227950750739 | 1176806458137989 | `salesbot` | Yrys Wear (client, men's ethno clothing; since 2026-12-17, silent until the prompt is approved). See `supabase/provisioning/yrys_wear_778_number.sql` |
 
 ## How it works
 
