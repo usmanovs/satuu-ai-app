@@ -131,3 +131,4 @@ Jannat prompt (both numbers): REPLY LENGTH (at most 3 short sentences / about 50
 ## Yrys Wear (client, 17 Dec)
 
 +996 778 051 725 (phone_number_id 1491227950750739) sells Yrys Wear men's clothing; prompt in `supabase/provisioning/yrys_wear_778_number.sql`. Workflow 1 "Pick Person Notice" has a `SHOP_NOTICES` map (phone_number_id -> ru/ky/en text) so a customer who asks for a person gets "YRYS WEAR, passing to our consultant" instead of the GetForce contacts. Published as version `d5ffc581-1cb2-4719-bb49-280650418a07` (rollback: `3a66b56f-5080-4f7c-836b-a17de000bd93`). Add every future client shop number to that map.
+Yrys Wear is a client number, so it is NOT in the Satuu inbox: `workspace = 'yrys'` (migration 64). The inbox only shows `satuu` numbers; the watchdog skips other workspaces.
