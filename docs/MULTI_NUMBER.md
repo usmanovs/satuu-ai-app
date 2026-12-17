@@ -127,3 +127,7 @@ Prompt: «на двоих / вдвоём / for two» = 2 adults, no children, so
 ### Update (10 Dec, evening): short, sharper sales replies
 
 Jannat prompt (both numbers): REPLY LENGTH (at most 3 short sentences / about 50 words; answer first, one benefit or ONE better option with its price, one closing question; "2027 prices confirmed by reception" said once per chat and not for 2026 dates), BUYING SIGNALS (assumptive close when the guest says they want to book), PERSONALIZE (family / couple / New Year benefit in one phrase), TRUE URGENCY ONLY (real deadlines only), and the vivid-picture rule shrunk to one phrase. Tested on fake guests: replies 17-57 words (about 35 on average), price + one option + «Хотите оформить заявку на эти даты?», «Хочу забронировать...» -> «Оформим заявку... На какое имя?», anniversary -> «Романтическая ночь».
+
+## Yrys Wear (client, 17 Dec)
+
++996 778 051 725 (phone_number_id 1491227950750739) sells Yrys Wear men's clothing; prompt in `supabase/provisioning/yrys_wear_778_number.sql`. Workflow 1 "Pick Person Notice" has a `SHOP_NOTICES` map (phone_number_id -> ru/ky/en text) so a customer who asks for a person gets "YRYS WEAR, passing to our consultant" instead of the GetForce contacts. Published as version `d5ffc581-1cb2-4719-bb49-280650418a07` (rollback: `3a66b56f-5080-4f7c-836b-a17de000bd93`). Add every future client shop number to that map.
