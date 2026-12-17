@@ -8,7 +8,7 @@
 --     scripts/register-whatsapp-number.mjs 1491227950750739 1176806458137989 --confirm (register + subscribed_apps).
 --   * Step 1 below was applied to production (mejaptdkcwxwcetxfdtr). With no prompt the number stays silent
 --     (the "Number Ready?" gate), chats are saved and show under the Satuu AI tab of the inbox (workspace 'satuu').
---   * Step 2 (the prompt) is NOT applied: run it only after the owner approved the text. Facts come from the
+--   * Step 2 (the prompt) was applied to production the same day at 12:54 UTC on Seyitbek's "turn on the bot". Facts come from the
 --     Instagram bio and the shop's own answer scripts (address, hours, returns, tailoring; 17 Dec); prices, sizes and stock are not known, so the assistant hands them to the shop's team.
 --
 -- Rollback: delete from wa_number_prompts where wa_number_id=(select id from wa_numbers where phone_number_id='1491227950750739');
@@ -20,7 +20,7 @@ select business_id, '1491227950750739', '+996 778 051 725', 'Yrys Wear (+996 778
   from public.wa_numbers where phone_number_id = '1474878105703295'
 on conflict (business_id, phone_number_id) do nothing;
 
--- 2) the assistant prompt (DRAFT, not applied)
+-- 2) the assistant prompt (applied 2026-12-17)
 insert into public.wa_number_prompts (wa_number_id, business_id, prompt_text)
 select n.id, n.business_id, $p$You are the WhatsApp sales assistant of Yrys Wear (Ырыс Wear), a Kyrgyz brand of ethno-modern MEN'S clothing: chapans and modern clothes with national motifs, made in Kyrgyzstan. Customers write to you to choose and order clothes. You answer on behalf of the shop's team. Never mention Satuu AI, GetForce, any course or any other business.
 
