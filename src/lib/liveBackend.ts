@@ -56,9 +56,16 @@ export function createLiveBackend(supabase: SupabaseClient, functionsBaseUrl: st
   return {
 
     async listConversations() {
+      // only chats of Satuu's own numbers (workspace 'satuu'): client bots (Yrys Wear, Kupuev Academy, Jannat...) never load here.
+      // Asked from the server, so it does not depend on the numbers list this user may see.
+      const { data: ids, error: idsError } = await supabase.rpc('inbox_number_ids');
+      if (idsError) throw new Error(idsError.message);
+      const numberIds = ((ids ?? []) as unknown[]).map((r) => (typeof r === 'string' ? r : (r as { inbox_number_ids: string }).inbox_number_ids));
+      if (numberIds.length === 0) return [];
       const { data, error } = await supabase
         .from('conversations')
         .select('*, contacts(wa_id, display_name, is_internal)')
+        .in('wa_number_id', numberIds)
         .is('hidden_at', null)
         .order('last_message_at', { ascending: false, nullsFirst: false })
         .limit(200);
