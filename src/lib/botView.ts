@@ -63,7 +63,7 @@ export function countByBot(convs: Conversation[], numbers: WaNumber[]): Record<B
   };
 }
 
-/** Chats of numbers that belong to another dashboard (the Jannat hotel demo) never appear in this inbox. */
+/** Chats of numbers that belong to another dashboard (Jannat hotel, client bots such as Yrys Wear and Kupuev Academy) never appear in this inbox. */
 export function excludeOtherWorkspaces(convs: Conversation[], numbers: WaNumber[]): Conversation[] {
   const hidden = new Set(numbers.filter((n) => n.workspace && n.workspace !== 'satuu').map((n) => n.id));
   return hidden.size === 0 ? convs : convs.filter((c) => !hidden.has(c.wa_number_id));
