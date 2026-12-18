@@ -13,11 +13,12 @@ update public.wa_numbers
 
 -- 2) the new number, in the same business as the existing one. No owner = shared number (owner and
 --    directors see all its chats, same as today's numbers).
-insert into public.wa_numbers (business_id, phone_number_id, display_phone, label, waba_id, product)
-select business_id, '1464154476788690', '+996 555 493 974', 'Satuu AI', '1176806458137989', 'salesbot'
+-- workspace 'satuu' must be set on purpose: new numbers default to 'client' and stay out of the inbox (migration 069)
+insert into public.wa_numbers (business_id, phone_number_id, display_phone, label, waba_id, product, workspace)
+select business_id, '1464154476788690', '+996 555 493 974', 'Satuu AI', '1176806458137989', 'salesbot', 'satuu'
   from public.wa_numbers
  where phone_number_id = '1474878105703295'
-on conflict (business_id, phone_number_id) do nothing;
+on conflict (business_id, phone_number_id) do update set workspace = 'satuu'; -- also fixes a row auto-registered as 'client'
 
 -- 3) check
 select label, display_phone, phone_number_id, waba_id, product, active
