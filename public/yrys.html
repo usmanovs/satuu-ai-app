@@ -25,7 +25,7 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 48px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .wrap { max-width: 1600px; margin: 0 auto; padding: 18px 16px 48px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
   header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 6px 0 18px; }
   header img { width: 46px; height: 46px; }
   .botnum { margin-left: auto; text-align: right; }
@@ -144,7 +144,7 @@
   .tabs .bell { margin-left: auto; align-self: center; font-size: 13px; padding: 6px 12px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 999px; }
   .tabs .bell[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
   .chats { display: grid; grid-template-columns: 1fr; gap: 12px; min-height: 60vh; }
-  @media (min-width: 820px) { .chats { grid-template-columns: 340px 1fr; } }
+  @media (min-width: 820px) { .chats { grid-template-columns: 380px 1fr; } }
   .list { padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 76vh; }
   .list .tools { padding: 12px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
   .list input[type=search] { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; font-size: 14px; }
