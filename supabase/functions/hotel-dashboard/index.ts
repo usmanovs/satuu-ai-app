@@ -62,6 +62,16 @@ Deno.serve(async (req) => {
     });
     const convId = typeof body.conversation_id === 'string' ? body.conversation_id : '';
 
+    // A page of one client (e.g. /kupuev) must never show another client's chats, even when it is given that client's
+    // password or link: the page names its dashboard and the link's number must belong to that workspace.
+    if (typeof body.dashboard === 'string' && body.dashboard !== '') {
+      if (!/^[a-z]{2,30}$/.test(body.dashboard)) return reply({ error: 'invalid_link' }, 401);
+      const { data: ln } = await db.from('hotel_dashboard_links').select('wa_numbers!inner(workspace)')
+        .eq('token_hash', hash).is('revoked_at', null).maybeSingle();
+      const ws = (ln as { wa_numbers?: { workspace?: string } } | null)?.wa_numbers?.workspace;
+      if (ws !== body.dashboard) return reply({ error: 'invalid_link' }, 401);
+    }
+
     // ---- Sources tab: files the team uploads for the bot to send ----
     if (action === 'sources') {
       const r = await db.rpc('hotel_sources_list', { p_token_hash: hash });

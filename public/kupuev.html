@@ -363,6 +363,7 @@
 
   function call(payload) {
     payload.key = key;
+    payload.dashboard = 'kupuev'; // the server refuses a password or link of another client's dashboard
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (res) { return res.json().then(function (j) { return { status: res.status, body: j }; }); });
   }
