@@ -14,6 +14,7 @@ const DB_ERRORS: Record<string, [number, string]> = {
   invalid_status: [422, 'Недопустимый статус.'],
   invalid_stage: [422, 'stage должен быть before_generate или before_send.'],
   invalid_action: [422, 'Недопустимое действие.'],
+  ai_disabled_for_number: [409, 'Бот выключен для этого аккаунта, вернуть AI нельзя.'],
   forbidden: [403, 'Недостаточно прав для этого действия.'],
   not_a_manager: [422, 'Назначить можно только активного менеджера по продажам.'],
   invalid_role: [422, 'Роль должна быть director или manager.'],
