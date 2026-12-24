@@ -41,20 +41,6 @@ function useTheme(): [Theme, () => void] {
 
 const errText = (e: unknown) => (e instanceof Error ? e.message : 'неизвестная ошибка');
 
-const MOTTOS = [
-  'Сегодня закроем ещё одну сделку 💪',
-  'Просто попроси оплату: ответ «да» ближе, чем кажется 🎯',
-  'Горячий лид остывает за час, пиши сейчас 🔥',
-  'Каждое «нет» — шаг к следующему «да» 🚀',
-  'Закрывает тот, кто вовремя спросил: «Готовы начать?» ✅',
-  'Быстрый ответ закрывает больше сделок, чем лучший аргумент ⚡',
-  'Хорошая сделка начинается с хорошего вопроса 🤝',
-];
-/** One line per day, the same for everyone. */
-function dailyMotto(now: number): string {
-  return MOTTOS[Math.floor(now / 86_400_000) % MOTTOS.length];
-}
-
 type View = 'inbox' | 'team' | 'analytics' | 'bot';
 const PATHS: Record<View, string> = { inbox: '/', team: '/team', analytics: '/analytics', bot: '/bot' };
 function viewFromPath(): View {
@@ -183,6 +169,19 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
   const viewConvs = useMemo(() => (convs === null ? null : filterByBot(convs, numbers, activeBotView)), [convs, numbers, activeBotView]);
   const numbersByBot = useMemo(() => ({ course: botNumbers(numbers, 'course'), salesbot: botNumbers(numbers, 'salesbot') }), [numbers]);
   const botCounts = useMemo(() => countByBot(convs ?? [], numbers), [convs, numbers]);
+  const showChannels = me !== null && me.role !== 'manager' &&
+    (showBotSwitch || numbersByBot.course.length + numbersByBot.salesbot.length > 0);
+  const channelCounts = useMemo(() => {
+    const totals: Record<string, { total: number; unread: number }> = {};
+    for (const c of convs ?? []) {
+      const entry = totals[c.wa_number_id] ?? (totals[c.wa_number_id] = { total: 0, unread: 0 });
+      entry.total += 1;
+      if (isUnread(c)) entry.unread += 1;
+    }
+    return totals;
+  }, [convs]);
+  const channelConvs = useMemo(() => numberFilter === 'all' ? viewConvs :
+    viewConvs?.filter((c) => c.wa_number_id === numberFilter) ?? null, [viewConvs, numberFilter]);
 
   // opening a chat loads history and marks it read. Reading never changes the AI state.
   useEffect(() => {
@@ -232,10 +231,10 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
     return r;
   }
 
-  // header counters follow the chosen bot; the new-hot-lead notification below still watches every chat
-  const unreadCount = (viewConvs ?? []).filter(isUnread).length;
-  const hotCount = (viewConvs ?? []).filter(isHotAlert).length;
-  const waitingCount = (viewConvs ?? []).filter((c) => hotWaitingMin(c, now) !== null).length;
+  // Header counters follow the chosen product and channel; notifications still watch every chat.
+  const unreadCount = (channelConvs ?? []).filter(isUnread).length;
+  const hotCount = (channelConvs ?? []).filter(isHotAlert).length;
+  const waitingCount = (channelConvs ?? []).filter((c) => hotWaitingMin(c, now) !== null).length;
   const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'none'>(typeof Notification === 'undefined' ? 'none' : Notification.permission);
   const seenHot = useRef<Set<string> | null>(null);
   // a new hot lead appears: show a browser notification (only after the first load, and only if allowed)
@@ -251,7 +250,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
       }
     }
   }, [convs]);
-  const managerCount = (viewConvs ?? []).filter(needsManager).length;
+  const managerCount = (channelConvs ?? []).filter(needsManager).length;
   const [alertsOpen, setAlertsOpen] = useState(false);
 
   return (
@@ -276,17 +275,13 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           )}
         </div>
       )}
-      <header className={`${selectedId ? 'hidden md:flex' : 'flex'} items-center gap-3 border-b bg-card px-4 py-2.5`}>
+      <header className={`${selectedId ? 'hidden md:flex' : 'flex'} flex-wrap items-center gap-3 border-b bg-card px-4 py-2.5`}>
         <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><MessageSquareText className="size-4" /></span>
-        {/* Fixed width on wide screens, so the bot switch next to it does not move when the subtitle changes length. */}
-        <div key={showSatuu ? 'satuu' : 'course'} className={`bot-swap min-w-0 ${showBotSwitch && view === 'inbox' ? 'md:w-64 md:shrink-0 lg:w-[22rem]' : ''}`}>
+        <div className="min-w-0 flex-1">
           <h1 className="truncate text-[15px] font-bold leading-tight">{showSatuu ? 'Satuu AI' : 'GetForce Courses'}</h1>
-          <p className="truncate text-xs text-muted-foreground">{showSatuu ? 'AI-ассистент в WhatsApp для бизнеса' : dailyMotto(now)}{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
+          <p className="truncate text-xs text-muted-foreground">Sales Inbox{unreadCount > 0 && ` · непрочитано: ${unreadCount}`}</p>
         </div>
-        {showBotSwitch && view === 'inbox' && (
-          <BotViewSwitch name="bot-view" value={botView} onChange={setBotView} counts={botCounts} className="ml-1 hidden shrink-0 md:flex" numbersByBot={numbersByBot} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
-        )}
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex max-w-full min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {managerCount > 0 && (
             <button
               onClick={() => { setFilter('needs_manager'); setView('inbox'); setSelectedId(null); }}
@@ -351,9 +346,11 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           {onSignOut && <Button variant="ghost" size="sm" onClick={onSignOut}><LogOut />Выйти</Button>}
         </div>
       </header>
-      {showBotSwitch && view === 'inbox' && !selectedId && (
-        <div className="flex justify-center border-b bg-card px-4 py-1.5 md:hidden">
-          <BotViewSwitch name="bot-view-narrow" value={botView} onChange={setBotView} counts={botCounts} className="flex" numbersByBot={numbersByBot} selectedNumber={numberFilter} onSelectNumber={pickNumber} />
+      {showChannels && view === 'inbox' && (
+        <div className={`${selectedId ? 'hidden md:block' : 'block'} border-b bg-card px-3 py-2 lg:hidden`}>
+          <BotViewSwitch name="bot-view-narrow" value={activeBotView} onChange={setBotView} counts={botCounts}
+            numbersByBot={numbersByBot} selectedNumber={numberFilter} onSelectNumber={pickNumber}
+            channelCounts={channelCounts} showBoth={showBotSwitch} compact />
         </div>
       )}
 
@@ -370,8 +367,15 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
           <TeamPanel backend={backend} me={me} members={members} onMembersChanged={() => { void refreshMembers(); void refreshList(); void refreshNumbers(); }} numbers={numbers} onNumbersChanged={() => { void refreshNumbers(); void refreshList(); }} onChangePassword={onChangePassword} />
         </main>
       ) : (
-      <main className="min-h-0 flex-1 md:grid md:grid-cols-[minmax(320px,380px)_1fr]">
-        <div key={activeBotView} className={`${selectedId ? 'hidden md:block' : 'block'} bot-swap h-full min-h-0`}>
+      <main className={`min-h-0 flex-1 md:grid md:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] ${showChannels ? 'lg:grid-cols-[224px_minmax(300px,360px)_minmax(0,1fr)]' : ''}`}>
+        {showChannels && (
+          <aside aria-label="Каналы продаж" className="hidden min-h-0 min-w-0 flex-col overflow-hidden border-r bg-card lg:flex">
+            <BotViewSwitch name="bot-view-sidebar" value={activeBotView} onChange={setBotView} counts={botCounts}
+              numbersByBot={numbersByBot} selectedNumber={numberFilter} onSelectNumber={pickNumber}
+              channelCounts={channelCounts} showBoth={showBotSwitch} className="h-full min-h-0" />
+          </aside>
+        )}
+        <div key={activeBotView} className={`${selectedId ? 'hidden md:block' : 'block'} bot-swap h-full min-h-0 min-w-0`}>
           <ConversationList
             conversations={viewConvs} loadError={loadError} selectedId={selectedId} onSelect={setSelectedId}
             filter={filter} onFilter={setFilter} query={query} onQuery={setQuery} now={now}
@@ -380,7 +384,7 @@ export function Inbox({ backend, onSignOut, onChangePassword }: Props) {
             numberFilter={numberFilter}
           />
         </div>
-        <section className={`${selectedId ? 'block' : 'hidden md:block'} h-full min-h-0`}>
+        <section className={`${selectedId ? 'block' : 'hidden md:block'} h-full min-h-0 min-w-0`}>
           {selected ? (
             <ChatPanel
               key={selected.id}

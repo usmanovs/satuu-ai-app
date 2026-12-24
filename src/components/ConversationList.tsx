@@ -83,7 +83,7 @@ export function ConversationList({ conversations, loadError, selectedId, onSelec
   // open leads with the highest buying signal first; finished chats (won/lost) and unscored ones go last
   const rank = (c: Conversation) => (c.contacts?.is_internal ? -3 : c.outcome ? -2 : (needsManager(c) ? 1000 : 0) + (c.lead_score ?? -1));
   const visible = sortByLead ? [...filtered].sort((a, b) => rank(b) - rank(a)) : filtered;
-  const counted = all.filter((c) => !c.contacts?.is_internal); // the owner's own chats are listed but never counted
+  const counted = all.filter((c) => !c.contacts?.is_internal && (numberFilter === 'all' || c.wa_number_id === numberFilter)); // the owner's own chats are listed but never counted
   const count = (f: Filter) => (f === 'all' ? counted.length : f === 'needs_manager' ? counted.filter(needsManager).length : f === 'no_outcome' ? counted.filter((c) => needsOutcome(c, now)).length : counted.filter((c) => c.state === f).length);
 
   return (
