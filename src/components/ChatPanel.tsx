@@ -79,7 +79,8 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
 
   async function doSend(template: boolean) {
     const body = template ? '' : text.trim();
-    if (sending || (!template && !body)) return;
+    if (sending || !handling || !sendConnected || pendingAction) return;
+    if (template ? instagram || !templateConnected : !body || !inServiceWindow(conv.last_inbound_at, Date.now())) return;
     const reuse = attempt && attempt.template === template && attempt.text === body ? attempt : null;
     const a: Attempt = reuse ?? { key: newIdempotencyKey(), text: body, template };
     setSending(a); setNotice(null);
@@ -113,9 +114,9 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
   let prevDay: number | null = null;
 
   let composerLock: string | null = null;
-  if (instagram) composerLock = 'Это чат из Instagram: отвечайте в приложении Instagram. После вашего ответа AI в этом чате остановится.';
-  else if (!handling) composerLock = 'Чтобы ответить клиенту, сначала нажмите «Взять диалог».';
+  if (!handling) composerLock = 'Чтобы ответить клиенту, сначала нажмите «Взять диалог».';
   else if (!sendConnected) composerLock = 'Не подключено: отправка через n8n не настроена.';
+  else if (instagram && !inWindow) composerLock = 'Прошло 24 часа. Чтобы ответить в Instagram, дождитесь нового сообщения клиента.';
 
   const pauseNote =
     conv.state === 'ai_active' ? null
@@ -326,7 +327,7 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
             </Button>
           </div>
         )}
-        {handling && !instagram && sendConnected && inWindow && (
+        {handling && sendConnected && inWindow && (
           <p className="mb-1.5 text-[11px] text-muted-foreground">Свободный ответ доступен ещё {windowRemaining(conv.last_inbound_at, now)}</p>
         )}
 
@@ -334,13 +335,13 @@ export function ChatPanel({ conv, messages, integration, now, pendingAction, act
           <Textarea
             value={text} onChange={(e) => setText(e.target.value)} rows={3}
             className="min-h-[5.5rem] rounded-xl px-3.5 text-base md:min-h-[4.25rem] md:text-sm"
-            disabled={!!composerLock || !inWindow || !!sending}
-            placeholder={instagram ? 'Отвечайте в приложении Instagram' : composerLock ?? (inWindow ? 'Ответ клиенту от имени менеджера' : 'Окно закрыто — только шаблон')}
+            disabled={!!pendingAction || !!composerLock || !inWindow || !!sending}
+            placeholder={composerLock ?? (instagram ? 'Ответить в Instagram' : (inWindow ? 'Ответ клиенту от имени менеджера' : 'Окно закрыто — только шаблон'))}
             aria-label="Ответ клиенту"
-            maxLength={4096}
+            maxLength={instagram ? 1000 : 4096}
             onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void doSend(false); } }}
           />
-          <Button type="submit" size="icon" className="size-12 shrink-0 rounded-full md:size-10" disabled={!!composerLock || !inWindow || !!sending || !text.trim()} aria-label="Отправить">
+          <Button type="submit" size="icon" className="size-12 shrink-0 rounded-full md:size-10" disabled={!!pendingAction || !!composerLock || !inWindow || !!sending || !text.trim()} aria-label="Отправить">
             {sending && !sending.template ? <Loader2 className="animate-spin" /> : <Send />}
           </Button>
         </form>
